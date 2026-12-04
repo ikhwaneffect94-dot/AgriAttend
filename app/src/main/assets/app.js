@@ -91,6 +91,19 @@ function openOfficialSimkopdesLogin(){
     window.location.href='https://simkopdes.go.id/masuk';
   }catch(_){showToast('Halaman login SIMKOPDES tidak dapat dibuka.');}
 }
+function openOfficialSimkopdesAttendance(){
+  try{
+    if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesAttendance==='function'){
+      AndroidBridge.openSimkopdesAttendance();return;
+    }
+    window.location.href='https://simkopdes.go.id/pendamping/program-pendamping/absensi';
+  }catch(_){showToast('Halaman absensi SIMKOPDES tidak dapat dibuka.');}
+}
+function openSimkopdesBackdatePanel(){
+  route('simkopdes');
+  const panel=$('#simkopdesBackdatePanel');
+  if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function openOfficialSimkopdesPortal(){
   try{
     if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesPortal==='function'){
@@ -1337,6 +1350,7 @@ function bindEvents(){
   $$('.segment').forEach(btn=>btn.addEventListener('click',()=>{currentType=btn.dataset.attType;setAttendanceType();}));
   $('#refreshGPS').addEventListener('click',()=>getGps().then(()=>showToast('GPS aktual berhasil diperbarui.')).catch(e=>showToast(e.message)));
   $('#openSimkopdesLogin').addEventListener('click',openOfficialSimkopdesLogin);
+  $('#openSimkopdesAttendance').addEventListener('click',openOfficialSimkopdesAttendance);
   $('#openSimkopdesPortal').addEventListener('click',openOfficialSimkopdesPortal);
   $('#simkopdesCheckGps').addEventListener('click',()=>checkSimkopdesGps().catch(e=>{const s=$('#simkopdesPresenceStatus');if(s)s.textContent=e.message||'GPS gagal diperiksa.';showToast(e.message||'GPS gagal diperiksa.');}));
   $('#simkopdesSelfie').addEventListener('change',()=>{const f=$('#simkopdesSelfie').files[0],p=$('#simkopdesSelfiePreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!/^image\\//i.test(f.type)){showToast('Pilih berkas foto.');$('#simkopdesSelfie').value='';return;}const img=document.createElement('img');simkopdesPhotoPreviewUrl=URL.createObjectURL(f);img.src=simkopdesPhotoPreviewUrl;p.appendChild(img);p.hidden=false;});
