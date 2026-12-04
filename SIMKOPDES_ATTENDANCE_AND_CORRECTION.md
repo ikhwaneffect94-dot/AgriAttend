@@ -63,3 +63,38 @@ The app stores two distinct dates for a correction request:
 - Photos are compressed before storage and size-limited.
 - Drafts can be deleted by the user from the SIMKOPDES module.
 - No SIMKOPDES password, OTP, session cookie, or private token is collected.
+
+
+## Penelusuran lanjutan akun Manajer KDKMP (4 Desember 2026)
+
+Halaman yang diperiksa pada sesi akun Manajer:
+- `https://simkopdes.go.id/pendamping/program-pendamping/absensi`
+- Halaman menampilkan menu Absensi, Check In, ringkasan bulanan, riwayat dan ekspor Excel.
+
+Petunjuk teknis tambahan ditemukan pada implementasi pihak ketiga yang dipublikasikan di:
+- `https://github.com/vannudin/agrinas-hub/blob/b61b56e3be9438b8996f06eba9593b33252ef631/app/Services/SimkopdesAbsensi.php`
+- `https://github.com/vannudin/agrinas-hub/blob/b61b56e3be9438b8996f06eba9593b33252ef631/resources/views/agri/presensi.blade.php`
+
+Implementasi tersebut memetakan rute berikut untuk akun regional facilitator/Manajer:
+- `GET /regional-facilitator-attendances/by-facilitator-id/{facilitator_id}?page_size=100&page={page}` untuk menarik riwayat.
+- `POST /regional-facilitator-attendances` dengan unggahan multipart `start_photo` untuk check-in. Field data yang terlihat antara lain `regional_facilitator_id`, `regional_facilitator_period_id`, `latitude`, `longitude`, `activity`, `note`, dan `cooperative_id`.
+- `POST /regional-facilitator-attendances` dengan unggahan multipart `end_photo` untuk check-out pada baris hari yang sudah ada.
+
+Catatan pada implementasi pihak ketiga itu menyatakan:
+- Check-out memperbarui baris yang sudah ada melalui `end_photo`; bukan membuat baris absensi baru.
+- Endpoint ubah/hapus per ID dengan GET/PUT/PATCH/DELETE dilaporkan diuji dan menghasilkan 404.
+- Absensi yang sudah diterima dianggap permanen dan tidak dapat dibatalkan.
+- Login API otomatis pernah dibatasi/ditolak; implementasi tersebut mengandalkan autentikasi milik akun Manajer masing-masing, bukan token global.
+- Base URL dan relay pada sumber tersebut dikonfigurasi lewat environment dan contoh URL di source yang dipublikasikan disamarkan sebagai placeholder. Karena itu daftar rute dan hasil uji di atas adalah petunjuk dari implementasi pihak ketiga, bukan kontrak API resmi; harus divalidasi dengan request sah milik akun Manajer sebelum integrasi produksi.
+
+### Kesimpulan koreksi/backdate
+Belum ditemukan route atau fungsi koreksi/backdate yang dapat mengubah tanggal presensi yang sudah tercatat. Payload check-in yang terlihat pada implementasi pihak ketiga tidak mengirim field tanggal/waktu kejadian manual; server diperlakukan sebagai pencatat waktu, dan baris yang sudah diterima tidak dapat diedit/dihapus. Maka AgriAttend tidak boleh mencoba membuat backdate dengan menambahkan field tanggal yang belum terbukti diterima.
+
+Jalur yang aman:
+1. Jika presensi gagal karena blank spot, manfaatkan prosedur offline/sinkronisasi resmi SIMKOPDES jika tersedia pada akun Manajer; jangan samakan panduan BA dengan Manajer tanpa konfirmasi.
+2. Jika hari sudah lewat dan catatan memang hilang, siapkan permohonan koreksi berisi tanggal/jam kejadian yang sebenarnya, alasan, foto/bukti kontemporer, logbook/dokumen pendukung, dan pihak yang dapat mengesahkan.
+3. Ajukan kepada admin SIMKOPDES atau Dinas/HR yang berwenang. Koreksi hanya dianggap berhasil setelah ada persetujuan dan perubahan terlihat pada riwayat resmi.
+4. Di AgriAttend, simpan permohonan sebagai draf dengan `createdAt` (waktu pengajuan sebenarnya) dan `eventDateTime` (waktu kejadian yang dimohonkan) terpisah. Jangan menyamakan keduanya.
+
+### Pengubahan pemilihan foto
+Input foto untuk bukti presensi di AgriAttend memakai pemilih file biasa tanpa atribut `capture`; pengguna dapat memilih foto dari galeri/berkas perangkat. Kompresi, preview foto, GPS aktual, dan penyimpanan draf terenkripsi tetap dipertahankan. Foto yang diunggah tetap harus merupakan bukti asli kegiatan, dan GPS yang diambil saat menyimpan draf dicatat terpisah sebagai lokasi perangkat saat itu.
