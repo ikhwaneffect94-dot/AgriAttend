@@ -73,6 +73,8 @@ jobs:
       - name: Validate JavaScript
         working-directory: ${{ env.PROJECT_DIR }}
         run: node --check app/src/main/assets/app.js
+      - name: Validate SIMKOPDES navigation wiring
+        run: node "$GITHUB_WORKSPACE/scripts/validate-simkopdes-navigation.js" "$PROJECT_DIR"
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: gradle --no-daemon --stacktrace clean :app:assembleDebug
