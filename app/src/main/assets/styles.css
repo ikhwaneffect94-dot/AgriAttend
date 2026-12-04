@@ -66,3 +66,211 @@
 
 /* v1.8.5 mobile direct SIMKOPDES navigation */
 @media(max-width:760px){.mobile-nav button[data-simkopdes-action]{font-size:7px}.mobile-nav button[data-simkopdes-action].active{color:#16764f}}
+
+/* =========================================================
+   AgriAttend 1.8.6 — visual refresh
+   Functional IDs and data attributes remain unchanged.
+   ========================================================= */
+:root{--ink:#102a21;--muted:#718279;--green:#17845a;--green-dark:#0c2a20;--green-soft:#e8f5ed;--line:#e3ece6;--bg:#f3f7f4;--white:#fff;--blue:#337aa4;--blue-soft:#eaf4fa;--amber:#a9681d;--amber-soft:#fff4e4;--shadow:0 16px 44px rgba(16,55,36,.075)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(circle at 85% 0%,rgba(205,231,214,.38),transparent 26%),var(--bg);color:var(--ink);font-family:Inter,"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}
+button,input,select,textarea{font-family:inherit}
+button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(50,154,103,.25);outline-offset:2px}
+.sidebar{background:linear-gradient(180deg,#0b2b20 0%,#103b2c 58%,#0b2a20 100%);padding:25px 16px 18px;box-shadow:10px 0 36px rgba(9,35,25,.08)}
+.brand{padding:0 9px 25px}
+.brand-mark{width:43px;height:43px;border-radius:14px;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.brand strong{font-size:19px;letter-spacing:-.8px}
+.brand small{font-size:8px;letter-spacing:1.6px}
+.sidebar-label{padding:13px 12px 8px;color:#84a997;font-size:9px}
+.side-nav{gap:5px;overflow-y:auto;align-content:start;flex:1;padding:0 2px 10px 0;scrollbar-width:thin;scrollbar-color:#3e7059 transparent}
+.nav-item{min-height:43px;padding:10px 12px;border:1px solid transparent;border-radius:12px;color:#c0d4c9;gap:12px;font-size:12px}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(100deg,rgba(50,143,94,.34),rgba(50,143,94,.12));border-color:rgba(152,221,177,.14);box-shadow:inset 3px 0 #83d7a3;color:#fff}
+.simkopdes-nav-action{padding-left:17px}
+.simkopdes-nav-action .nav-icon{font-size:16px}
+.security-note{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.09);border-radius:14px}
+.logout-btn{border-radius:10px}
+.main-area{padding:0 40px 34px;max-width:1840px}
+.topbar{height:76px;margin-bottom:29px;border-bottom-color:#e4ece7}
+.breadcrumb{font-size:12px}
+.today-pill{background:#edf5ef;border:1px solid #e1ebe4;border-radius:30px;padding:8px 13px;color:#537260}
+.avatar{width:39px;height:39px;border-radius:14px;background:linear-gradient(145deg,#d6f0df,#bde2ca);color:#1a6846;box-shadow:0 4px 12px rgba(33,104,67,.1)}
+.page{animation:pageFade .28s ease both}
+@keyframes pageFade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.welcome-row{position:relative;isolation:isolate;overflow:hidden;padding:30px 32px;margin-bottom:21px;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:linear-gradient(118deg,#0d3828 0%,#15563a 58%,#247d54 100%);box-shadow:0 18px 45px rgba(16,76,45,.16)}
+.welcome-row:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-115px;top:-205px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 36px rgba(255,255,255,.035),0 0 0 78px rgba(255,255,255,.025)}
+.welcome-row .eyebrow{color:#b3ddc4;letter-spacing:1.7px}
+.welcome-row h1{color:#fff;font-size:32px;letter-spacing:-1.1px;margin:8px 0 7px}
+.welcome-row h1 span{color:#c1f0d1}
+.welcome-row .subhead{color:rgba(239,250,243,.78);font-size:13px;max-width:590px}
+.live-clock-card{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);backdrop-filter:blur(14px);border-radius:17px;min-width:165px;padding:14px 17px;color:#fff}
+.live-clock-card .clock-label,.live-clock-card span:last-child{color:rgba(255,255,255,.72)}
+.live-clock-card strong{font-size:27px;color:#fff;letter-spacing:-1px}
+.notice-banner{border:1px solid #dcebe1;border-radius:16px;background:linear-gradient(110deg,#f0f8f2,#fff);box-shadow:0 6px 20px rgba(20,66,41,.035);padding:14px 17px}
+.notice-icon{border-radius:11px;background:#dff2e5;color:#1b895a}
+.notice-banner b{color:#25543c}
+.stats-grid{gap:14px;margin:22px 0 27px}
+.stat-card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#fff,#fbfdfb);padding:18px 19px;box-shadow:0 8px 24px rgba(18,64,39,.045);transition:transform .2s,box-shadow .2s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-icon{width:36px;height:36px;border-radius:12px}
+.stat-icon.green{background:#e2f4e8;color:#218457}
+.stat-icon.blue{background:#e8f2fa;color:#347caa}
+.stat-icon.amber{background:#fff2df;color:#b97828}
+.stat-caption,.muted-label{font-size:9px;letter-spacing:1.2px}
+.stat-card>strong{font-size:30px;letter-spacing:-1.2px;color:#18382a;margin:12px 0 4px}
+.stat-foot{font-size:10px;color:#829187}
+.section-heading{margin-bottom:14px}
+.section-heading h2{font-size:19px;letter-spacing:-.5px}
+.section-heading p{font-size:11px;color:var(--muted)}
+.quick-grid{gap:15px}
+.action-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 8px 25px rgba(18,64,39,.05);transition:transform .2s,box-shadow .2s}
+.action-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.action-art{width:104px;min-height:150px}
+.checkin-art{background:linear-gradient(145deg,#d4f0df,#ecf8ef)}
+.checkout-art{background:linear-gradient(145deg,#dcecf9,#eff6fc)}
+.action-art span{font-size:44px}
+.action-copy{padding:18px 19px}
+.action-copy h3{font-size:17px;letter-spacing:-.4px;margin:8px 0 6px}
+.action-copy p{font-size:11px;line-height:1.55;color:#798980;min-height:34px}
+.tag{border-radius:7px;padding:5px 8px;font-size:8px;letter-spacing:.9px}
+.primary-btn,.secondary-btn,.outline-btn,.ghost-btn{min-height:41px;border-radius:11px;padding:0 16px;font-size:11px;font-weight:700;letter-spacing:.01em}
+.primary-btn{background:linear-gradient(115deg,#168455,#209b68);box-shadow:0 6px 15px rgba(25,135,84,.18)}
+.primary-btn:hover{background:linear-gradient(115deg,#0e7048,#178958);box-shadow:0 9px 21px rgba(25,135,84,.24);transform:translateY(-1px)}
+.secondary-btn{background:linear-gradient(115deg,#e8f2fa,#dbeaf7);color:#286b96;border:1px solid #d9e7f2}
+.secondary-btn:hover{background:#d8e9f6;transform:translateY(-1px)}
+.outline-btn{background:#fff;border:1px solid #d5e5da;color:#2e7650}
+.outline-btn:hover{background:#f1f8f3;border-color:#add2b9;transform:translateY(-1px)}
+.ghost-btn{background:#f3f7f4;color:#557064;border:1px solid #e3ece6}
+.bottom-grid{gap:15px;margin-top:19px}
+.panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(160deg,#fff,#fcfefd);padding:20px;box-shadow:0 8px 26px rgba(16,59,37,.045)}
+.panel-head{margin-bottom:16px}
+.panel-head h3{font-size:15px;letter-spacing:-.3px;color:#1b3d2c}
+.panel-head p{color:#839188;font-size:10px;line-height:1.5}
+.text-btn{color:#188357;font-size:10px;font-weight:800}
+.recent-item,.history-item{border:1px solid #edf2ee;border-radius:13px;padding:11px 12px;margin-bottom:7px;background:#fff}
+.guide-box{border-radius:13px;background:linear-gradient(120deg,#f1f8f2,#f8fbf8);border:1px solid #e3eee6;padding:14px}
+.page-title-row{margin-bottom:20px;padding:6px 0 15px;border-bottom:1px solid #e3ece6}
+.page-title-row .eyebrow{color:#4d8a68;letter-spacing:1.5px}
+.page h1{font-size:29px;letter-spacing:-.9px;color:#133b29}
+.subhead{color:#7a8a80;font-size:12px;line-height:1.6}
+.mode-choice{border-radius:13px;border-color:#e0eae3;background:#fbfdfb}
+.mode-choice.active{border-color:#88c5a0;background:#edf8f0;box-shadow:0 0 0 3px rgba(52,148,93,.07)}
+.segmented{padding:5px;background:#f1f6f2;border-radius:13px;border:1px solid #e7eee9}
+.segment{border-radius:9px;padding:10px 13px}
+.segment.active{background:#fff;color:#177d52;box-shadow:0 3px 10px rgba(17,62,37,.08)}
+.gps-card{border:1px solid #dcebe1;border-radius:16px;background:linear-gradient(130deg,#f6fbf7,#fff)}
+.gps-dot{box-shadow:0 0 0 4px #d9f0e1}
+.field-block label{color:#42594b;font-size:11px;font-weight:750;margin-bottom:7px}
+.field-block input,.field-block select,.field-block textarea,.form-grid>div>select{border:1px solid #dce7df;border-radius:11px;background:#fbfdfb;color:#1d382a;padding:11px 13px;min-height:42px;transition:border-color .16s,box-shadow .16s,background .16s}
+.field-block input:focus,.field-block select:focus,.field-block textarea:focus,.form-grid>div>select:focus{border-color:#71b58a;background:#fff;box-shadow:0 0 0 4px rgba(35,142,85,.09)}
+.field-block textarea{min-height:94px}
+.field-block input[type=file]{padding:9px;background:#f7faf8}
+.field-block input[type=checkbox]{accent-color:#18885a}
+.photo-preview{border-radius:14px;overflow:hidden;border:1px solid #e0eae3}
+.form-grid{gap:15px}
+.form-actions{gap:10px}
+.filter-tabs{gap:6px}
+.filter-tab{border:1px solid #e2ebe5;border-radius:9px;background:#fff;color:#718278}
+.filter-tab.active{background:#e7f5eb;border-color:#badcc4;color:#167c50}
+.history-toolbar{gap:12px}
+.location-card,.payslip-access-panel{border:1px solid #e1ebe4;border-radius:16px;background:#fff;box-shadow:0 7px 20px rgba(14,61,36,.04)}
+.modal{border:1px solid #e1ebe4;border-radius:20px}
+.toast{border-radius:12px;box-shadow:0 12px 30px rgba(8,37,24,.2);font-weight:650}
+.app-footer{color:#94a198;border-top:1px solid #e7eee9;margin-top:24px}
+.auth-screen{background:radial-gradient(circle at 20% 8%,#285d43 0%,transparent 32%),linear-gradient(145deg,#071f16,#123d2b 70%,#1c6944)}
+.auth-card{border-radius:25px;border:1px solid rgba(255,255,255,.65);box-shadow:0 28px 90px rgba(0,0,0,.28);padding:36px}
+.auth-brand .brand-mark{box-shadow:none}
+.auth-card h1{letter-spacing:-1px}
+.auth-card input{border-radius:12px;background:#fbfdfb}
+.simkopdes-home-strip{position:relative;overflow:hidden;margin-top:21px;padding:22px;border:1px solid #d6e9dc;border-radius:20px;background:linear-gradient(120deg,#eaf6ee 0%,#f5faf6 56%,#fff 100%);box-shadow:0 9px 25px rgba(24,87,50,.045)}
+.simkopdes-home-strip:after{content:"";position:absolute;right:-65px;top:-100px;width:250px;height:250px;border:1px solid rgba(25,126,75,.1);border-radius:50%;box-shadow:0 0 0 28px rgba(25,126,75,.035),0 0 0 58px rgba(25,126,75,.025);pointer-events:none}
+.simkopdes-home-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:1}
+.simkopdes-home-heading .eyebrow{font-size:8px;color:#4d9567;font-weight:850}
+.simkopdes-home-heading h2{margin:6px 0 4px;color:#164a30;font-size:20px;letter-spacing:-.6px}
+.simkopdes-home-heading p{margin:0;color:#71877a;font-size:10px;line-height:1.55;max-width:520px}
+.simkopdes-home-status{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 10px;border:1px solid #d5e8db;border-radius:40px;background:rgba(255,255,255,.75);color:#397b52;font-size:9px;font-weight:800}
+.simkopdes-home-status i{width:7px;height:7px;background:#35a56c;border-radius:50%;box-shadow:0 0 0 3px #d9f1e1}
+.simkopdes-home-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px;position:relative;z-index:1}
+.simkopdes-home-action{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid rgba(214,232,219,.95);border-radius:14px;background:rgba(255,255,255,.92);text-align:left;color:#244b35;box-shadow:0 4px 12px rgba(27,89,50,.035)}
+.simkopdes-home-action:hover{transform:translateY(-2px);border-color:#a9d2b6;box-shadow:0 10px 20px rgba(24,87,50,.08)}
+.simkopdes-home-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#e3f3e8;color:#198355;font-size:19px}
+.simkopdes-home-action>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.simkopdes-home-action b{font-size:10px;color:#245338}
+.simkopdes-home-action small{font-size:8px;color:#819087;white-space:nowrap}
+.simkopdes-home-action i{margin-left:auto;color:#479466;font-style:normal}
+.simkopdes-status-pill{background:#edf8f0;border-color:#d5eadd;color:#27734c}
+.simkopdes-login-panel{border-top:3px solid #21885b}
+.simkopdes-login-heading h2{font-size:17px;color:#183d2a}
+.simkopdes-logo{box-shadow:0 5px 13px rgba(23,124,75,.1)}
+.simkopdes-login-actions{gap:9px}
+.simkopdes-login-actions button{flex:1 1 180px;min-height:44px}
+.simkopdes-login-note,.simkopdes-rule-note,.simkopdes-backdate-warning{border-radius:13px;padding:13px 15px;font-size:10px;line-height:1.65}
+.simkopdes-rule-note{background:linear-gradient(120deg,#eef8f0,#f9fcf9);border-color:#dceee1}
+.simkopdes-backdate-warning{background:linear-gradient(120deg,#fff7eb,#fffdfa);border-color:#f2e5ca}
+.simkopdes-presence-panel,.simkopdes-backdate-panel,.simkopdes-drafts-panel{scroll-margin-top:20px}
+.simkopdes-readonly{border-radius:11px;background:#f2f8f3}
+.simkopdes-gps-panel{border:1px solid #dfebe3;border-radius:15px;background:linear-gradient(120deg,#f2f8f4,#fff)}
+.simkopdes-draft-item{border-radius:13px;background:#fff}
+.simkopdes-nav-action{border-color:rgba(255,255,255,.035)}
+#simkopdesBackdatePanel{scroll-margin-top:22px}
+.mobile-nav{box-shadow:0 -8px 28px rgba(17,58,37,.09);border-top-color:#dfe9e2}
+.mobile-nav button{color:#819087;border-radius:10px;padding:6px 2px;font-size:7px;line-height:1.25;min-width:0;white-space:normal}
+.mobile-nav button span{display:grid;place-items:center;width:25px;height:23px;border-radius:8px;font-size:16px}
+.mobile-nav button.active{color:#137d50;background:#eef7f0}
+.mobile-nav button[data-simkopdes-action].active{color:#137d50}
+@media(max-width:1100px){.main-area{padding-left:25px;padding-right:25px}}
+@media(max-width:760px){
+  body{background:#f4f8f5}
+  .main-area{padding:0 13px 195px}
+  .topbar{height:62px;margin-bottom:17px}
+  .welcome-row{padding:21px 18px;border-radius:19px;gap:15px;align-items:flex-start}
+  .welcome-row h1{font-size:24px;margin-top:6px}
+  .welcome-row .subhead{font-size:10px;max-width:230px}
+  .live-clock-card{min-width:106px;padding:10px 10px;border-radius:13px}
+  .live-clock-card strong{font-size:18px}
+  .live-clock-card .clock-label{font-size:6px}
+  .live-clock-card span:last-child{font-size:7px}
+  .stats-grid{gap:8px;margin:15px 0 21px}
+  .stat-card{border-radius:14px;padding:12px 10px}
+  .stat-card>strong{font-size:23px}
+  .stat-icon{width:29px;height:29px;border-radius:10px}
+  .stat-foot{font-size:8px}
+  .quick-grid{grid-template-columns:1fr;gap:10px}
+  .action-card{border-radius:15px}
+  .action-art{width:78px;min-height:128px}
+  .action-copy{padding:12px}
+  .action-copy h3{font-size:14px}
+  .action-copy p{font-size:9px;min-height:0}
+  .simkopdes-home-strip{padding:16px;border-radius:16px;margin-top:17px}
+  .simkopdes-home-heading h2{font-size:17px}
+  .simkopdes-home-heading p{font-size:9px}
+  .simkopdes-home-actions{grid-template-columns:1fr;gap:7px;margin-top:12px}
+  .simkopdes-home-action{padding:10px;border-radius:12px}
+  .simkopdes-home-action b{font-size:10px}
+  .simkopdes-home-action small{font-size:8px}
+  .panel{padding:14px;border-radius:15px}
+  .page-title-row{padding-bottom:12px;margin-bottom:15px}
+  .page h1{font-size:24px}
+  .simkopdes-login-heading h2{font-size:15px}
+  .simkopdes-login-actions{display:grid;grid-template-columns:1fr}
+  .simkopdes-login-actions button{width:100%}
+  .simkopdes-form-grid{grid-template-columns:1fr}
+  .simkopdes-form-grid .full-span{grid-column:auto}
+  .simkopdes-gps-panel{align-items:flex-start;flex-direction:column}
+  .simkopdes-gps-panel button{width:100%}
+  .mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px 5px calc(8px + env(safe-area-inset-bottom))}
+  .mobile-nav button{min-height:43px;font-size:7px;padding:4px 1px;gap:2px;overflow:hidden}
+  .mobile-nav button span{font-size:15px;width:23px;height:21px}
+  .toast{bottom:178px}
+  .bottom-grid{margin-top:15px}
+  .page-title-row .primary-btn,.page-title-row .outline-btn{white-space:normal}
+}
+@media(max-width:390px){
+  .main-area{padding-left:10px;padding-right:10px}
+  .welcome-row{padding:17px 13px}
+  .welcome-row h1{font-size:21px}
+  .live-clock-card{min-width:94px}
+  .simkopdes-home-status{font-size:8px;padding:6px 8px}
+  .mobile-nav button{font-size:6.5px}
+}
