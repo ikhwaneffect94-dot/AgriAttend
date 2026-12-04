@@ -29,8 +29,8 @@ The existing AgriAttend `SimkopdesPublicApi.java` is explicitly read-only for pu
 
 ### Login
 1. Open the SIMKOPDES module in AgriAttend.
-2. Select **Login di SIMKOPDES Mobile**. If SIMKOPDES Mobile is installed, Android launches it; otherwise it opens the official Google Play listing.
-3. Sign in inside the official SIMKOPDES app with the account issued by the program administrator.
+2. Select **Buka Portal SIMKOPDES**.
+3. Sign in through the official SIMKOPDES web portal with the Manajer KDKMP account.
 4. Return to AgriAttend for evidence drafts. AgriAttend does not read or copy the official app's login session.
 
 ### Daily attendance evidence
@@ -40,10 +40,10 @@ The existing AgriAttend `SimkopdesPublicApi.java` is explicitly read-only for pu
 4. Enter the actual assistance activity.
 5. Enter the name of the cooperative administrator/supervisor who signed the logbook and confirm that the logbook is genuinely signed.
 6. Save a local encrypted evidence draft.
-7. Open SIMKOPDES Mobile and perform the official presensi workflow there. The draft is not shown as submitted/recorded.
+7. Complete the official presensi through the supported SIMKOPDES web portal workflow. The AgriAttend draft is not shown as submitted/recorded.
 
 ### Blank spot / delayed synchronization
-For official offline attendance, use SIMKOPDES Mobile's documented offline capture and sync behavior. AgriAttend's local evidence draft is a companion record only; it does not claim to sync into the SIMKOPDES server.
+The Juklak describes local capture and delayed synchronization for blank-spot conditions. AgriAttend adds a local evidence queue that reads original JPEG EXIF date/GPS and separates event time from request creation time. Since the web portal's actual queued-offline/write contract has not yet been validated, the AgriAttend queue is still a companion evidence record and does not claim to sync automatically into the SIMKOPDES server.
 
 ### Missed attendance / correction request (backdate)
 1. Select the actual event date and time as reported, not the current capture timestamp.
@@ -91,7 +91,7 @@ Catatan pada implementasi pihak ketiga itu menyatakan:
 Belum ditemukan route atau fungsi koreksi/backdate yang dapat mengubah tanggal presensi yang sudah tercatat. Payload check-in yang terlihat pada implementasi pihak ketiga tidak mengirim field tanggal/waktu kejadian manual; server diperlakukan sebagai pencatat waktu, dan baris yang sudah diterima tidak dapat diedit/dihapus. Maka AgriAttend tidak boleh mencoba membuat backdate dengan menambahkan field tanggal yang belum terbukti diterima.
 
 Jalur yang aman:
-1. Jika presensi gagal karena blank spot, manfaatkan prosedur offline/sinkronisasi resmi SIMKOPDES jika tersedia pada akun Manajer; jangan samakan panduan BA dengan Manajer tanpa konfirmasi.
+1. Jika presensi gagal karena blank spot, manfaatkan prosedur offline/sinkronisasi resmi SIMKOPDES jika tersedia pada akun Manajer; pengguna mengonfirmasi bahwa panduan operasional BA yang sama menjadi acuan presensi Manajer KDKMP mereka.
 2. Jika hari sudah lewat dan catatan memang hilang, siapkan permohonan koreksi berisi tanggal/jam kejadian yang sebenarnya, alasan, foto/bukti kontemporer, logbook/dokumen pendukung, dan pihak yang dapat mengesahkan.
 3. Ajukan kepada admin SIMKOPDES atau Dinas/HR yang berwenang. Koreksi hanya dianggap berhasil setelah ada persetujuan dan perubahan terlihat pada riwayat resmi.
 4. Di AgriAttend, simpan permohonan sebagai draf dengan `createdAt` (waktu pengajuan sebenarnya) dan `eventDateTime` (waktu kejadian yang dimohonkan) terpisah. Jangan menyamakan keduanya.
