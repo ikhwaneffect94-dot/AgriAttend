@@ -382,6 +382,16 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void openOfficialSimkopdesLogin() {
+        runOnUiThread(() -> {
+            try {
+                startActivity(new Intent(MainActivity.this, SimkopdesLoginActivity.class));
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "Halaman login SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
     private byte[] readAll(InputStream stream) throws Exception {
         if (stream == null) return new byte[0];
         try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -658,6 +668,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openSimkopdesPortal() {
             MainActivity.this.openOfficialSimkopdesPortal();
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesLogin() {
+            MainActivity.this.openOfficialSimkopdesLogin();
         }
 
         @JavascriptInterface
