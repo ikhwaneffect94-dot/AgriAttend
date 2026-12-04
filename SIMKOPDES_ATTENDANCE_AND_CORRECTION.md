@@ -98,3 +98,27 @@ Jalur yang aman:
 
 ### Pengubahan pemilihan foto
 Input foto untuk bukti presensi di AgriAttend memakai pemilih file biasa tanpa atribut `capture`; pengguna dapat memilih foto dari galeri/berkas perangkat. Kompresi, preview foto, GPS aktual, dan penyimpanan draf terenkripsi tetap dipertahankan. Foto yang diunggah tetap harus merupakan bukti asli kegiatan, dan GPS yang diambil saat menyimpan draf dicatat terpisah sebagai lokasi perangkat saat itu.
+
+
+## Presensi tertunda / koreksi — penjabaran Juklak (4 Desember 2026)
+
+Teks Juklak BA KDKMP No. 1 Tahun 2026, Bab III bagian mekanisme pelaksanaan asistensi (halaman cetak 20), menyebut:
+- presensi dilakukan setiap hari kerja melalui SIMKOPDES;
+- foto diri pada saat pendampingan dengan geotagging sesuai lokasi dan waktu aplikasi serta logbook yang ditandatangani pengurus/pengawas;
+- ketika tidak dapat mengakses internet karena blank spot geografis, presensi tetap dilakukan; foto/geotag, waktu, titik lokasi dan dokumentasi kegiatan disimpan lokal; logbook manual ditandatangani; data tersebut disinkronkan/diunggah otomatis setelah perangkat kembali mendapat jaringan.
+Rujukan teks: https://updesa.com/wp-content/uploads/2026/03/Juklak-BA-2026.pdf (halaman cetak 20; cuplikan daring baris 382–390 dan lampiran halaman cetak 32).
+
+Ketentuan ini mendukung **presensi offline yang dibuat pada waktu kegiatan lalu diunggah tertunda**. Ketentuan tersebut tidak secara eksplisit memberikan izin mengubah timestamp setelah kejadian atau mengedit baris yang sudah tersimpan. Oleh karena itu AgriAttend membedakan:
+1. **Presensi offline tertunda**: bukti asli dengan waktu kejadian dan koordinat lokasi yang terbaca dari metadata foto (EXIF), tanggal/jam pengajuan lokal dicatat terpisah. Ini adalah draf bukti dan belum otomatis diakui server SIMKOPDES.
+2. **Koreksi manual**: apabila metadata waktu/GPS tidak ada, tidak cocok, atau catatan yang dimohonkan bukan hasil sinkronisasi offline, draf disimpan untuk verifikasi admin SIMKOPDES/Dinas. Tidak boleh ditandai sebagai presensi resmi sebelum pihak berwenang menyetujui dan catatan resmi berubah.
+
+### Batas integrasi API
+Implementasi pihak ketiga yang ditelusuri memetakan `POST /regional-facilitator-attendances` dengan `start_photo` dan field fasilitator/periode/koordinat/kegiatan/koperasi, serta check-out melalui `end_photo`. Request tersebut pada source yang tersedia tidak menunjukkan field waktu kejadian lampau. Source itu juga melaporkan tidak ada endpoint edit/hapus per ID (GET/PUT/PATCH/DELETE menghasilkan 404). Karena itu AgriAttend belum mengaktifkan auto-POST untuk tanggal lampau: parameter waktu belum dibuktikan diterima server. Auto-sync baru boleh diaktifkan setelah request milik akun Manajer yang sah divalidasi dan respons riwayat resmi menunjukkan waktu kejadian yang benar.
+
+### Implementasi AgriAttend
+- Foto dipilih dari galeri/berkas, bukan memaksa kamera.
+- Parser EXIF JPEG membaca DateTimeOriginal/DateTimeDigitized dan GPS latitude/longitude sebelum kompresi gambar.
+- Jika metadata waktu dan GPS cocok dengan tanggal/jam pada formulir, draf diklasifikasikan sebagai `offline`; jika tidak lengkap/tidak cocok, diklasifikasikan sebagai `correction`.
+- `createdAt` selalu menyimpan waktu pengajuan saat ini; `eventDateTime` menyimpan waktu kejadian yang dimohonkan.
+- Foto, koordinat EXIF, metadata waktu, alasan, koperasi, dan nama pengesah logbook tersimpan terenkripsi di Android Keystore.
+- Pengunggahan server masih menunggu endpoint waktu/retensi offline terverifikasi; label aplikasi tidak mengklaim draf lokal sebagai presensi resmi.
