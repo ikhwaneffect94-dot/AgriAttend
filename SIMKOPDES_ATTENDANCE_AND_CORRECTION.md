@@ -1,4 +1,4 @@
-# SIMKOPDES attendance and correction workflow — AgriAttend 1.8.0
+# SIMKOPDES attendance and correction workflow — AgriAttend 1.8.2
 
 ## Officially documented daily presensi
 
@@ -26,11 +26,12 @@ The existing AgriAttend `SimkopdesPublicApi.java` is explicitly read-only for pu
 
 ## AgriAttend 1.8.0 user journey
 
-### Login
+### Login Manajer KDKMP (v1.8.2)
 1. Open the SIMKOPDES module in AgriAttend.
-2. Select **Buka Portal SIMKOPDES**.
-3. Sign in through the official SIMKOPDES web portal with the Manajer KDKMP account.
-4. Return to AgriAttend for evidence drafts. AgriAttend does not read or copy the official app's login session.
+2. Select **Login Manajer SIMKOPDES**. AgriAttend opens the official `https://simkopdes.go.id/masuk` page in a dedicated Android WebView Activity.
+3. Enter the Manajer KDKMP account credentials directly on the official SIMKOPDES page. The activity has no AgriAttend JavaScript bridge, so the remote portal cannot call the app's private native functions.
+4. Press the device Back button to return to AgriAttend. The companion app does not read or copy the SIMKOPDES session and does not yet use that session to submit attendance API requests.
+5. **Beranda SIMKOPDES** remains available as a separate external browser link.
 
 ### Daily attendance evidence
 1. Confirm the real assisted cooperative.
