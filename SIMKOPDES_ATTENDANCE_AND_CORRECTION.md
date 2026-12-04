@@ -1,4 +1,4 @@
-# SIMKOPDES attendance and correction workflow — AgriAttend 1.8.5
+# SIMKOPDES attendance and correction workflow — AgriAttend 1.8.6
 
 ## Officially documented daily presensi
 
@@ -125,10 +125,15 @@ Implementasi pihak ketiga yang ditelusuri memetakan `POST /regional-facilitator-
 - Pengunggahan server masih menunggu endpoint waktu/retensi offline terverifikasi; label aplikasi tidak mengklaim draf lokal sebagai presensi resmi.
 
 
-## Direct sidebar access (v1.8.5)
+## Direct sidebar access (v1.8.6)
 
 The main sidebar contains direct shortcuts for **Login SIMKOPDES**, **Absen SIMKOPDES**, and **Bukti / Backdate** in addition to the SIMKOPDES workspace page. Login and attendance use the isolated SIMKOPDES WebView. Backdate opens the encrypted local evidence/correction panel.
 
-## Mobile navigation (v1.8.5)
+## Mobile navigation (v1.8.6)
 
 On phones, the bottom navigation shows direct entries for **Login SIMKOPDES**, **Absen SIMKOPDES**, and **Bukti / Backdate**. These same actions are available in the desktop sidebar.
+
+
+## Click-handler correction and UI refresh (v1.8.6)
+
+The route and SIMKOPDES active-state updates use collection selectors before calling `forEach`. A wiring validation script verifies the desktop/mobile menus, JavaScript actions, native activity launch methods, and isolated remote SIMKOPDES WebView. The main dashboard also displays direct SIMKOPDES quick actions.
