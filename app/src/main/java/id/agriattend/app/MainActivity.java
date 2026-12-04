@@ -35,6 +35,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -65,6 +66,9 @@ public class MainActivity extends Activity {
     private static final String API_HOST_KEY = "tenant_api_host";
     private static final String SIMKOPDES_ACCESS_KEY = "simkopdes_api_access";
     private static final String SIMKOPDES_KEY_ALIAS = "AgriAttendSimkopdesApiKeyV161";
+    private static final String SIMKOPDES_DRAFT_KEY_ALIAS = "AgriAttendSimkopdesDraftKeyV180";
+    private static final String SIMKOPDES_DRAFT_FILE = "simkopdes_attendance_drafts.enc";
+    private static final String SIMKOPDES_MOBILE_PACKAGE = "id.kop.merahputih.kdmp_mobile_app";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
@@ -344,6 +348,58 @@ public class MainActivity extends Activity {
         return info;
     }
 
+    private String readSimkopdesAttendanceDrafts() {
+        File file = new File(getFilesDir(), SIMKOPDES_DRAFT_FILE);
+        if (!file.exists()) return "[]";
+        try (FileInputStream input = new FileInputStream(file)) {
+            String encrypted = new String(readAll(input), StandardCharsets.UTF_8);
+            String plain = decryptSecureValue(encrypted, getSecretKey(SIMKOPDES_DRAFT_KEY_ALIAS));
+            return plain == null || plain.trim().isEmpty() ? "[]" : plain;
+        } catch (Exception e) {
+            file.delete();
+            return "[]";
+        }
+    }
+
+    private boolean writeSimkopdesAttendanceDrafts(String json) {
+        if (json == null || json.length() > 12500000) return false;
+        try {
+            String encrypted = encryptSecureValue(json, getSecretKey(SIMKOPDES_DRAFT_KEY_ALIAS));
+            try (FileOutputStream output = openFileOutput(SIMKOPDES_DRAFT_FILE, MODE_PRIVATE)) {
+                output.write(encrypted.getBytes(StandardCharsets.UTF_8));
+                output.flush();
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void openOfficialSimkopdesMobile() {
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(SIMKOPDES_MOBILE_PACKAGE);
+            if (launch != null) {
+                startActivity(launch);
+                return;
+            }
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + SIMKOPDES_MOBILE_PACKAGE)));
+            } catch (ActivityNotFoundException noStore) {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + SIMKOPDES_MOBILE_PACKAGE)));
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "SIMKOPDES Mobile belum dapat dibuka.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openOfficialSimkopdesPortal() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://simkopdes.go.id/")));
+        } catch (Exception e) {
+            Toast.makeText(this, "Portal SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
+        }
+    }
+
     private byte[] readAll(InputStream stream) throws Exception {
         if (stream == null) return new byte[0];
         try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -605,6 +661,26 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void fetchVervalDirect(String provinsi, String kabupaten, String assignmentCode) {
             MainActivity.this.fetchVervalDirect(provinsi, kabupaten, assignmentCode);
+        }
+        
+        @JavascriptInterface
+        public String getSimkopdesAttendanceDrafts() {
+            return MainActivity.this.readSimkopdesAttendanceDrafts();
+        }
+
+        @JavascriptInterface
+        public boolean saveSimkopdesAttendanceDrafts(String json) {
+            return MainActivity.this.writeSimkopdesAttendanceDrafts(json);
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesMobile() {
+            MainActivity.this.openOfficialSimkopdesMobile();
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesPortal() {
+            MainActivity.this.openOfficialSimkopdesPortal();
         }
 
         @JavascriptInterface
