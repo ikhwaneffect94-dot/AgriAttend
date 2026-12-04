@@ -306,7 +306,7 @@ async function saveSimkopdesPresenceDraft(){
     simkopdesDrafts.unshift(entry);persistSimkopdesDrafts();
     $('#simkopdesSelfie').value='';$('#simkopdesSelfiePreview').hidden=true;
     $('#simkopdesActivity').value='';$('#simkopdesSigner').value='';$('#simkopdesLogbookSigned').checked=false;
-    if(status)status.textContent='Bukti tersimpan terenkripsi di perangkat dengan waktu dan GPS aktual. Untuk presensi resmi, selesaikan pengiriman melalui SIMKOPDES Mobile.';
+    if(status)status.textContent='Bukti tersimpan terenkripsi di perangkat dengan waktu dan GPS aktual. Untuk presensi resmi, selesaikan pengiriman melalui portal web SIMKOPDES.';
     showToast('Bukti presensi lokal berhasil disimpan.');
   }catch(e){if(status)status.textContent=e.message||'Gagal menyimpan bukti presensi.';showToast(e.message||'Gagal menyimpan bukti.');}
 }
