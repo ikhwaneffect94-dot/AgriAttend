@@ -20,5 +20,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".SimkopdesLoginActivity"
+            android:exported="false"
+            android:label="Login SIMKOPDES" />
     </application>
 </manifest>

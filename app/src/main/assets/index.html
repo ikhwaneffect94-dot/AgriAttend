@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#102a24" />
-  <meta name="description" content="Aplikasi pendamping absensi AgriConnect untuk lokasi kerja terdaftar, pencatatan GPS aktual, dan pengajuan koreksi absensi." />
-  <title>AgriAttend — Pendamping Absensi</title>
+  <meta name="description" content="Pendamping SIMKOPDES untuk akses aplikasi resmi, bukti presensi harian, dan draf permohonan koreksi." />
+  <title>AgriAttend — SIMKOPDES Companion</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -26,6 +26,7 @@
         </div>
         <button class="primary-btn large full" type="button" id="loginContinue">Lanjutkan <span>→</span></button>
         <div class="auth-actions" id="authActions" hidden><button class="primary-btn large full" type="submit" id="loginSubmit">Login AgriConnect <span>→</span></button><button class="ghost-btn full" type="button" id="backToUsername">Ganti username</button></div>
+
       </form>
       <div class="auth-message" id="authMessage" role="status"></div>
       <div class="auth-footnote">Koneksi HTTPS langsung ke endpoint login yang ditemukan dalam APK AgriConnect v1.0.2. Pastikan penggunaan integrasi pihak ketiga diizinkan oleh pengelola perusahaan.</div>
@@ -41,6 +42,11 @@
       <nav class="side-nav">
         <button class="nav-item active" data-route="home"><span class="nav-icon">⌂</span>Ringkasan</button>
         <button class="nav-item" data-route="attendance"><span class="nav-icon">◷</span>Absensi</button>
+        <button class="nav-item" data-route="simkopdes"><span class="nav-icon">◎</span>SIMKOPDES Workspace</button>
+        <div class="sidebar-label">SIMKOPDES</div>
+        <button class="nav-item simkopdes-nav-action" data-simkopdes-action="login"><span class="nav-icon">↪</span>Login SIMKOPDES</button>
+        <button class="nav-item simkopdes-nav-action" data-simkopdes-action="attendance"><span class="nav-icon">◷</span>Absen SIMKOPDES</button>
+        <button class="nav-item simkopdes-nav-action" data-simkopdes-action="backdate"><span class="nav-icon">▤</span>Bukti / Backdate</button>
         <button class="nav-item" data-route="calendar"><span class="nav-icon">▦</span>Kalender Absensi</button>
         <button class="nav-item" data-route="payslip"><span class="nav-icon">▤</span>Slip Gaji</button>
         <button class="nav-item" data-route="verval"><span class="nav-icon">✓</span>Pantauan Verval</button>
@@ -51,7 +57,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="security-note"><span class="security-dot"></span><div><b>Mode pendamping</b><small>Data tersimpan di perangkat</small></div></div>
-        <button class="logout-btn" id="logoutBtn">Keluar dari AgriConnect ↗</button><div class="sidebar-version">Versi 1.5.8 · Android</div>
+        <button class="logout-btn" id="logoutBtn">Keluar dari AgriConnect ↗</button><div class="sidebar-version">Versi 1.8.6 · Android</div>
       </div>
     </aside>
 
@@ -78,10 +84,80 @@
           <article class="action-card checkin-card"><div class="action-art checkin-art"><span>↗</span></div><div class="action-copy"><span class="tag tag-green">CHECK IN</span><h3>Absen Masuk</h3><p>Kirim lokasi GPS aktual ke layanan AgriConnect.</p><button class="primary-btn" data-route="attendance" data-kind="CHECKIN">Buka Absen Masuk <span>→</span></button></div></article>
           <article class="action-card checkout-card"><div class="action-art checkout-art"><span>↙</span></div><div class="action-copy"><span class="tag tag-blue">CHECK OUT</span><h3>Absen Pulang</h3><p>Kirim permintaan CHECKOUT resmi ke layanan AgriConnect.</p><button class="secondary-btn" data-route="attendance" data-kind="CHECKOUT">Buka Absen Pulang <span>→</span></button></div></article>
         </div>
+        <section class="simkopdes-home-strip">
+          <div class="simkopdes-home-heading">
+            <div><span class="eyebrow">RUANG KERJA MANAGER</span><h2>SIMKOPDES</h2><p>Akses langsung akun Manajer KDKMP, presensi resmi, dan permohonan bukti offline.</p></div>
+            <span class="simkopdes-home-status"><i></i> Portal resmi</span>
+          </div>
+          <div class="simkopdes-home-actions">
+            <button class="simkopdes-home-action" type="button" data-simkopdes-action="login"><span class="simkopdes-home-icon">↪</span><span><b>Login SIMKOPDES</b><small>Masuk akun Manajer</small></span><i>→</i></button>
+            <button class="simkopdes-home-action" type="button" data-simkopdes-action="attendance"><span class="simkopdes-home-icon">◷</span><span><b>Absen SIMKOPDES</b><small>Check-in, check-out, riwayat</small></span><i>→</i></button>
+            <button class="simkopdes-home-action" type="button" data-simkopdes-action="backdate"><span class="simkopdes-home-icon">▤</span><span><b>Bukti / Backdate</b><small>Bukti offline dan koreksi</small></span><i>→</i></button>
+          </div>
+        </section>
         <div class="bottom-grid">
           <article class="panel recent-panel"><div class="panel-head"><div><h3>Aktivitas terbaru</h3><p>Aktivitas yang tercatat pada perangkat ini</p></div><button class="text-btn" data-route="history">Lihat semua →</button></div><div id="recentList" class="recent-list"></div></article>
           <article class="panel guide-panel"><div class="panel-head"><div><h3>Butuh koreksi absensi?</h3><p>Untuk kejadian lupa absen atau kesalahan pencatatan.</p></div><span class="guide-icon">✎</span></div><div class="guide-box"><b>Ajukan tanggal dan waktu yang seharusnya</b><span>Lengkapi alasan dan lampiran pendukung. Permintaan koreksi harus ditinjau pihak berwenang.</span></div><button class="outline-btn full" data-route="correction">Buat pengajuan koreksi <span>→</span></button></article>
         </div>
+      </section>
+
+      <section class="page" id="page-simkopdes">
+        <div class="page-title-row">
+          <div><div class="eyebrow">MANAGER WORKSPACE / KDKMP</div><h1>Ruang SIMKOPDES</h1><p class="subhead">Login Manajer, presensi harian resmi, serta bukti offline dan koreksi absensi.</p></div>
+          <span class="simkopdes-status-pill"><i></i> Portal resmi</span>
+        </div>
+
+        <article class="panel simkopdes-login-panel">
+          <div class="simkopdes-login-heading">
+            <div class="simkopdes-logo">SK</div>
+            <div><h2>Login Manajer KDKMP</h2><p>Masuk menggunakan akun Manajer KDKMP yang sudah diaktifkan. AgriAttend membuka halaman login resmi SIMKOPDES, bukan form tiruan.</p></div>
+          </div>
+          <div class="simkopdes-login-actions">
+            <button class="primary-btn" id="openSimkopdesLogin" type="button">Login Manajer SIMKOPDES <span>→</span></button>
+            <button class="secondary-btn" id="openSimkopdesAttendance" type="button">Absen SIMKOPDES <span>↗</span></button>
+            <button class="outline-btn" id="openSimkopdesPortal" type="button">Beranda SIMKOPDES <span>↗</span></button>
+          </div>
+          <div class="simkopdes-login-note"><b>Keamanan akun:</b> halaman masuk resmi dibuka di layar khusus tanpa akses ke fungsi internal AgriAttend. Username dan password dimasukkan langsung ke SIMKOPDES; AgriAttend tidak menerima atau menyimpan kata sandi. Setelah selesai, tekan tombol Kembali perangkat untuk kembali ke AgriAttend. Sesi SIMKOPDES belum digunakan untuk mengirim presensi dari AgriAttend.</div>
+        </article>
+
+        <article class="panel simkopdes-presence-panel">
+          <div class="panel-head"><div><h3>Presensi harian & bukti kegiatan</h3><p>Catat waktu dan lokasi aktual saat kegiatan pendampingan berlangsung.</p></div><span class="tag tag-green">Waktu aktual</span></div>
+          <div class="simkopdes-rule-note"><b>Sesuai Juklak BA 2026:</b> presensi harian menggunakan swafoto di koperasi dampingan, geotagging sesuai lokasi dan waktu, serta logbook yang ditandatangani pengurus/pengawas. Untuk blank spot, gunakan fitur offline pada aplikasi SIMKOPDES resmi agar data tersinkron saat internet tersedia.</div>
+          <div class="simkopdes-form-grid">
+            <div class="field-block"><label>Waktu tangkapan perangkat</label><div class="simkopdes-readonly" id="simkopdesCaptureTime">—</div><small>Waktu ini dicatat otomatis dan tidak dapat diedit.</small></div>
+            <div class="field-block"><label for="simkopdesCoopName">Koperasi dampingan <em>*</em></label><input id="simkopdesCoopName" maxlength="180" placeholder="Nama KDKMP / koperasi dampingan" /></div>
+            <div class="field-block full-span"><label for="simkopdesActivity">Aktivitas pendampingan <em>*</em></label><textarea id="simkopdesActivity" rows="3" maxlength="1200" placeholder="Tuliskan kegiatan yang benar-benar dilakukan di koperasi..."></textarea></div>
+            <div class="field-block full-span"><label for="simkopdesSigner">Nama pengurus/pengawas yang menandatangani logbook <em>*</em></label><input id="simkopdesSigner" maxlength="160" placeholder="Nama pengurus/pengawas koperasi" /></div>
+            <div class="field-block full-span"><label for="simkopdesSelfie">Unggah foto / bukti lokasi <em>*</em></label><input id="simkopdesSelfie" type="file" accept="image/*" /><small>Pilih foto dari galeri atau berkas perangkat. Gunakan foto asli kegiatan yang menampilkan atribut koperasi.</small><div class="photo-preview" id="simkopdesSelfiePreview" hidden></div></div>
+          </div>
+          <div class="simkopdes-gps-panel">
+            <div><small>GPS AKTUAL PERANGKAT</small><b id="simkopdesGpsCoordinate">Belum diperiksa</b><span id="simkopdesGpsAccuracy">Akurasi: —</span></div>
+            <button class="outline-btn" id="simkopdesCheckGps" type="button">Ambil GPS aktual</button>
+          </div>
+          <label class="simkopdes-check"><input id="simkopdesLogbookSigned" type="checkbox" /> Logbook kegiatan telah ditandatangani pengurus/pengawas koperasi.</label>
+          <button class="primary-btn full" id="saveSimkopdesPresenceDraft" type="button">Simpan bukti presensi di perangkat</button>
+          <p class="simkopdes-form-status" id="simkopdesPresenceStatus" role="status">Draf lokal hanya menjadi bukti pendukung. Ini belum tercatat sebagai presensi resmi di SIMKOPDES.</p>
+        </article>
+
+        <article class="panel simkopdes-backdate-panel" id="simkopdesBackdatePanel">
+          <div class="panel-head"><div><h3>Presensi offline tertunda / koreksi tanggal sebelumnya</h3><p>Untuk kegiatan yang benar-benar berlangsung saat blank spot atau catatan yang belum masuk ke SIMKOPDES.</p></div><span class="tag tag-blue">Offline / Koreksi</span></div>
+          <div class="simkopdes-backdate-warning"><b>Dasar Juklak BA 2026:</b> ketika blank spot, presensi dilakukan saat kegiatan berlangsung, lalu data lokal disinkronkan setelah jaringan tersedia. Pilih foto asli dari kegiatan tersebut. AgriAttend membaca waktu dan koordinat EXIF bila tersedia. Bila metadata tidak lengkap atau tanggalnya diubah manual, draf masuk jalur koreksi manual dan harus diverifikasi pihak berwenang. Form ini belum mengirim catatan ke server SIMKOPDES.</div>
+          <div class="simkopdes-form-grid">
+            <div class="field-block"><label for="simkopdesBackdateDate">Tanggal kejadian sebenarnya <em>*</em></label><input type="date" id="simkopdesBackdateDate" required /><small>Diisi otomatis dari metadata foto jika tersedia.</small></div>
+            <div class="field-block"><label for="simkopdesBackdateTime">Jam kejadian sebenarnya <em>*</em></label><input type="time" id="simkopdesBackdateTime" required /><small>Diisi otomatis dari metadata foto jika tersedia.</small></div>
+            <div class="field-block full-span"><label for="simkopdesBackdateCoop">Koperasi dampingan <em>*</em></label><input id="simkopdesBackdateCoop" maxlength="180" placeholder="Nama KDKMP / koperasi dampingan" /></div>
+            <div class="field-block full-span"><label for="simkopdesBackdateReason">Alasan belum tercatat <em>*</em></label><textarea id="simkopdesBackdateReason" rows="3" maxlength="1200" placeholder="Contoh: blank spot, kendala aplikasi, atau kendala teknis. Jelaskan sesuai kejadian sebenarnya."></textarea></div>
+            <div class="field-block full-span"><label for="simkopdesBackdateEvidence">Unggah foto asli / bukti pendukung <em>*</em></label><input id="simkopdesBackdateEvidence" type="file" accept="image/*,application/pdf" /><small>Utamakan foto asli dari kegiatan saat blank spot. EXIF JPEG akan diperiksa sebelum kompresi.</small><p class="simkopdes-form-status" id="simkopdesExifStatus" role="status">Belum ada foto yang diperiksa.</p></div>
+            <div class="field-block full-span"><label for="simkopdesBackdateSigner">Nama pengurus/pengawas yang mengesahkan logbook</label><input id="simkopdesBackdateSigner" maxlength="160" placeholder="Nama pengurus/pengawas (bila tersedia)" /></div>
+          </div>
+          <button class="primary-btn full" id="saveSimkopdesCorrectionDraft" type="button">Simpan bukti offline / koreksi</button>
+          <p class="simkopdes-form-status" id="simkopdesCorrectionStatus" role="status">Draf harus diajukan melalui mekanisme resmi dan diverifikasi pihak yang berwenang. Tidak otomatis mengubah presensi SIMKOPDES.</p>
+        </article>
+
+        <article class="panel simkopdes-drafts-panel">
+          <div class="panel-head"><div><h3>Antrean bukti offline & koreksi</h3><p>Disimpan terenkripsi di perangkat ini; belum diakui sebagai presensi resmi SIMKOPDES.</p></div><button class="text-btn" id="clearSimkopdesDrafts" type="button">Hapus semua</button></div>
+          <div class="simkopdes-draft-list" id="simkopdesDraftList"><div class="empty-state">Belum ada draf SIMKOPDES.</div></div>
+        </article>
       </section>
 
       <section class="page" id="page-attendance">
@@ -229,7 +305,7 @@
     </main>
   </div>
 
-  <nav class="mobile-nav" aria-label="Navigasi bawah"><button class="active" data-route="home"><span>⌂</span>Home</button><button data-route="attendance"><span>◷</span>Absen</button><button data-route="calendar"><span>▦</span>Kalender</button><button data-route="verval"><span>✓</span>Verval</button><button data-route="payslip"><span>▤</span>Slip Gaji</button><button data-route="correction"><span>⇄</span>Pengajuan</button><button data-route="history"><span>☷</span>Riwayat</button><button data-route="profile"><span>◎</span>Profil</button></nav>
+  <nav class="mobile-nav" aria-label="Navigasi bawah"><button class="active" data-route="home"><span>⌂</span>Home</button><button data-route="attendance"><span>◷</span>Absen</button><button data-simkopdes-action="login"><span>↪</span>Login SIMKOPDES</button><button data-simkopdes-action="attendance"><span>◷</span>Absen SIMKOPDES</button><button data-simkopdes-action="backdate"><span>▤</span>Bukti / Backdate</button><button data-route="calendar"><span>▦</span>Kalender</button><button data-route="verval"><span>✓</span>Verval</button><button data-route="payslip"><span>▤</span>Slip Gaji</button><button data-route="correction"><span>⇄</span>Pengajuan</button><button data-route="history"><span>☷</span>Riwayat</button><button data-route="profile"><span>◎</span>Profil</button></nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="vervalRegionDialog" class="modal verval-region-dialog">
     <div class="modal-head"><div><h3>Cek Data Verval</h3><p>Pilih provinsi dan kabupaten/kota. AgriAttend akan mengambil data langsung dari API publik SIMKOPDES dan mencocokkan nama Kopdes penempatan.</p></div><button class="close-editor" id="closeVervalRegionDialog" type="button" aria-label="Tutup">×</button></div>

@@ -35,6 +35,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -57,6 +58,7 @@ import android.security.keystore.KeyProperties;
 public class MainActivity extends Activity {
     private static final int REQUEST_LOCATION = 4101;
     private static final int REQUEST_FILE = 4102;
+    private static final int REQUEST_SIMKOPDES_WORKSPACE = 4103;
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String MASTER_HOST = "agriconnect-master.starconnect.id";
     private static final String KEY_ALIAS = "AgriAttendSessionKeyV120";
@@ -65,6 +67,8 @@ public class MainActivity extends Activity {
     private static final String API_HOST_KEY = "tenant_api_host";
     private static final String SIMKOPDES_ACCESS_KEY = "simkopdes_api_access";
     private static final String SIMKOPDES_KEY_ALIAS = "AgriAttendSimkopdesApiKeyV161";
+    private static final String SIMKOPDES_DRAFT_KEY_ALIAS = "AgriAttendSimkopdesDraftKeyV180";
+    private static final String SIMKOPDES_DRAFT_FILE = "simkopdes_attendance_drafts.enc";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
@@ -176,6 +180,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SIMKOPDES_WORKSPACE && resultCode == RESULT_OK &&
+                data != null && data.getBooleanExtra(SimkopdesLoginActivity.EXTRA_OPEN_BACKDATE, false)) {
+            if (webView != null) {
+                webView.postDelayed(() -> webView.evaluateJavascript(
+                        "if (window.openSimkopdesBackdatePanel) window.openSimkopdesBackdatePanel();", null), 180);
+            }
+            return;
+        }
         if (requestCode == REQUEST_FILE && fileChooserCallback != null) {
             Uri[] results = null;
             if (resultCode == RESULT_OK && data != null) {
@@ -342,6 +354,59 @@ public class MainActivity extends Activity {
             info.put("tokenConfigured", hasToken);
         } catch (Exception ignored) { }
         return info;
+    }
+
+    private String readSimkopdesAttendanceDrafts() {
+        File file = new File(getFilesDir(), SIMKOPDES_DRAFT_FILE);
+        if (!file.exists()) return "[]";
+        try (FileInputStream input = new FileInputStream(file)) {
+            String encrypted = new String(readAll(input), StandardCharsets.UTF_8);
+            String plain = decryptSecureValue(encrypted, getSecretKey(SIMKOPDES_DRAFT_KEY_ALIAS));
+            return plain == null || plain.trim().isEmpty() ? "[]" : plain;
+        } catch (Exception e) {
+            file.delete();
+            return "[]";
+        }
+    }
+
+    private boolean writeSimkopdesAttendanceDrafts(String json) {
+        if (json == null || json.length() > 12500000) return false;
+        try {
+            String encrypted = encryptSecureValue(json, getSecretKey(SIMKOPDES_DRAFT_KEY_ALIAS));
+            try (FileOutputStream output = openFileOutput(SIMKOPDES_DRAFT_FILE, MODE_PRIVATE)) {
+                output.write(encrypted.getBytes(StandardCharsets.UTF_8));
+                output.flush();
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void openOfficialSimkopdesPortal() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://simkopdes.go.id/")));
+        } catch (Exception e) {
+            Toast.makeText(this, "Portal SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openOfficialSimkopdesLogin() {
+        openSimkopdesWorkspace(SimkopdesLoginActivity.TAB_LOGIN);
+    }
+    private void openOfficialSimkopdesAttendance() {
+        openSimkopdesWorkspace(SimkopdesLoginActivity.TAB_ATTENDANCE);
+    }
+    private void openSimkopdesWorkspace(String startTab) {
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(MainActivity.this, SimkopdesLoginActivity.class);
+                intent.putExtra(SimkopdesLoginActivity.EXTRA_START_TAB, startTab);
+                startActivityForResult(intent, REQUEST_SIMKOPDES_WORKSPACE);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "Workspace SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private byte[] readAll(InputStream stream) throws Exception {
@@ -605,6 +670,31 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void fetchVervalDirect(String provinsi, String kabupaten, String assignmentCode) {
             MainActivity.this.fetchVervalDirect(provinsi, kabupaten, assignmentCode);
+        }
+        
+        @JavascriptInterface
+        public String getSimkopdesAttendanceDrafts() {
+            return MainActivity.this.readSimkopdesAttendanceDrafts();
+        }
+
+        @JavascriptInterface
+        public boolean saveSimkopdesAttendanceDrafts(String json) {
+            return MainActivity.this.writeSimkopdesAttendanceDrafts(json);
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesPortal() {
+            MainActivity.this.openOfficialSimkopdesPortal();
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesLogin() {
+            MainActivity.this.openOfficialSimkopdesLogin();
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesAttendance() {
+            MainActivity.this.openOfficialSimkopdesAttendance();
         }
 
         @JavascriptInterface
