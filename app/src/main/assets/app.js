@@ -100,9 +100,14 @@ function openOfficialSimkopdesAttendance(){
   }catch(_){showToast('Halaman absensi SIMKOPDES tidak dapat dibuka.');}
 }
 function openSimkopdesBackdatePanel(){
-  route('simkopdes');
-  const panel=$('#simkopdesBackdatePanel');
-  if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+    route('simkopdes');
+    const panel=$('#simkopdesBackdatePanel');
+    if(!panel){showToast('Formulir bukti / backdate belum ditemukan.');return;}
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){
+    showToast('Tidak dapat membuka formulir backdate: '+(error.message||'Terjadi kesalahan.'));
+  }
 }
 function openOfficialSimkopdesPortal(){
   try{
@@ -394,8 +399,8 @@ function clearSimkopdesDrafts(){
 function route(name){
   const allowed=['home','attendance','simkopdes','calendar','verval','payslip','profile','correction','history','locations']; if(!allowed.includes(name)) name='home';
   $$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));
-  $('[data-route]').forEach(b=>b.classList.toggle('active',b.dataset.route===name));
-  $('[data-simkopdes-action]').forEach(b=>b.classList.toggle('active',name==='simkopdes'&&b.dataset.simkopdesAction==='backdate'));
+  $$('[data-route]').forEach(b=>b.classList.toggle('active',b.dataset.route===name));
+  $$('[data-simkopdes-action]').forEach(b=>b.classList.toggle('active',name==='simkopdes'&&b.dataset.simkopdesAction==='backdate'));
   const labels={home:'Ringkasan',attendance:'Absensi',simkopdes:'SIMKOPDES',calendar:'Kalender Absensi',verval:'Pantauan Verval Kopdes',payslip:'Slip Gaji',profile:'Profil Karyawan',correction:'Pengajuan',history:'Riwayat',locations:'Lokasi Kerja'};
   $('#pageCrumb').textContent=labels[name];
   if(name==='simkopdes') renderSimkopdesPage(); if(name==='history') renderHistory(); if(name==='locations') renderLocations(); if(name==='verval') renderVervalPage(); if(name==='profile') renderProfilePage(); if(name==='payslip') renderPayslipPage(); if(name==='correction' && session){loadShiftOptions().catch(()=>{});loadOfficialCheckInOutStatuses().catch(e=>showToast('Status pengajuan gagal dimuat: '+readableApiError(e)));} if(name==='calendar' && session) loadCalendarWorkspace(); if(name==='attendance' && session && !companyLocation && !companyLocationResponseReceived && !companyLocationLoading) loadOfficialCompanyLocation().catch(()=>{}); window.scrollTo({top:0,behavior:'smooth'});
@@ -1347,7 +1352,7 @@ function bindEvents(){
     if(simkopdesAction){
       e.preventDefault();
       const action=simkopdesAction.dataset.simkopdesAction;
-      $('[data-simkopdes-action]').forEach(item=>item.classList.toggle('active',item.dataset.simkopdesAction===action));
+      $$('[data-simkopdes-action]').forEach(item=>item.classList.toggle('active',item.dataset.simkopdesAction===action));
       if(action==='login')openOfficialSimkopdesLogin();
       else if(action==='attendance')openOfficialSimkopdesAttendance();
       else if(action==='backdate')openSimkopdesBackdatePanel();
