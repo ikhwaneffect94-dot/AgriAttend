@@ -1,33 +1,31 @@
-# AgriAttend Android Ready v1.7.3
+# AgriAttend Android v1.8.0 — SIMKOPDES Companion
 
-AgriAttend is an Android companion client for AgriConnect HRIS. Its app shell renders the bundled local PWA. SIMKOPDES Verval is retrieved with direct native HTTPS API requests; it does not open the SIMKOPDES website in a browser or nested WebView.
+AgriAttend keeps its existing AgriConnect HRIS features and replaces the experimental Lark screen with a SIMKOPDES companion workspace.
 
-## Lark Attendance companion UI (v1.7.0)
+## SIMKOPDES module
 
-A new Lark Attendance page follows the visible Attendance and Requests workflow from the user-provided Lark screenshots. The sign-in screen now has an email-first Lark entry for the registered Lark email; it validates format locally and is explicitly awaiting the official OAuth handoff configuration. It includes a read-only current-device GPS check and a reference label for KDKMP Teluk Palinget. It does not spoof device coordinates or bypass the tenant geofence. The Lark sign-in and clock-in/out controls remain disabled until an administrator-approved Custom App, OAuth backend, identity mapping, and Attendance API contract are configured and validated. Existing AgriConnect login and attendance remain unchanged.
+- Opens the official SIMKOPDES Mobile Android application when installed, or its Google Play listing when it is not installed.
+- Provides a link to the official SIMKOPDES portal.
+- Helps prepare daily attendance evidence: real device timestamp, current GPS coordinates, selfie/photo, cooperative name, activity logbook, and the name of the cooperative officer who signed the logbook.
+- Stores local evidence drafts encrypted with Android Keystore-backed AES-GCM encryption.
+- Provides a separate backdate/correction request draft with the reported event date/time, reason, cooperative, and optional supporting evidence.
+- Clearly labels local drafts as not yet submitted to SIMKOPDES. It does not change official attendance records.
 
-See `LARK_INTEGRATION_REQUIREMENTS.md`, `LARK_ATTENDANCE_UI_SPEC.md`, and `LARK_MULTI_PROFILE_IMPLEMENTATION.md` for the multi-account login, tenant validation, and attendance API boundaries.
+## Backdate policy / evidence boundary
 
-## Pantauan Verval
+The 2026 Business Assistant implementation guideline (Juklak BA KDKMP No. 1 Tahun 2026, printed pages 20–21 and 32) describes daily attendance with a selfie at the assisted cooperative, geotagging for the actual location and time, and a daily logbook signed by a cooperative administrator/supervisor. Where the network is unavailable due to a blank spot, the SIMKOPDES application stores the photo, time, location, documentation, and signed manual logbook locally and synchronizes the records automatically after connectivity returns.
 
-After choosing province and district/city, AgriAttend fetches:
+The guideline material reviewed does not establish a general right or public API for arbitrary manual date editing/backdating. Therefore AgriAttend only prepares a local correction request for genuinely missed/incorrect records. It does not submit a false punch, edit the device capture timestamp, spoof GPS, or mark a draft as an official SIMKOPDES attendance.
 
-- `cooperative-assets/get-all` for public asset records and the assigned cooperative match.
-- `statistics/asset-verification-validation` for province-level asset verification/construction totals and `verification_detail` categories.
-- `statistics/national/phase-2` for phase-two province × Satgas aggregate rows.
+## Login and API boundary
 
-The assignment code is normalized. Example: `KDKMP_Kapuas_Pulau Petak_Teluk Palinget` is matched against the cooperative name while using `Pulau Petak` as the subdistrict hint. Multiple asset rows belonging to one cooperative are consolidated into one card.
-
-There is an optional advanced account-scoped source:
-
-- `cooperative-assets/by-regional-facilitator-id/{fid}` with an authorized Bearer token and the user's own regional-facilitator ID. It is optional and stored encrypted with Android Keystore. The shared Verval webpage passcode is not an API Bearer token.
-
-### Important limitation
-
-Current documented public endpoints do not expose individual Verval batch 1–4 or the protected Verval page's non-priority category. The app therefore displays asset statuses and province-level verification statistics separately; it does not infer batch/non-priority from those fields.
+- Login is performed in the official SIMKOPDES Mobile app or official portal. AgriAttend does not collect or store SIMKOPDES credentials.
+- Existing `SimkopdesPublicApi.java` remains a read-only client for public/cooperative Verval data; its Bearer token integration is not assumed to authorize attendance writes.
+- Direct attendance posting is not activated because no tenant-approved attendance write API/schema or official correction/backdate procedure has been confirmed.
+- To submit official attendance, open SIMKOPDES Mobile and complete its supported workflow. To correct a missed record, use the officially approved administrator/Dinas procedure with the supporting evidence.
 
 ## Build
 
-Open in Android Studio or upload the source to GitHub. Workflow: `.github/workflows/android.yml`. It builds `:app:assembleDebug` and uploads the debug APK artifact.
-
-See `API_INTEGRATION_REQUIREMENTS.md` for endpoint scope, response fields, security, and validation limits.
+- Version: 1.8.0
+- Package: existing AgriAttend Android package
+- CI: JavaScript syntax validation and Android debug APK build.
