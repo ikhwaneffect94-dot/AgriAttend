@@ -137,3 +137,6 @@ On phones, the bottom navigation shows direct entries for **Login SIMKOPDES**, *
 ## Click-handler correction and UI refresh (v1.8.6)
 
 The route and SIMKOPDES active-state updates use collection selectors before calling `forEach`. A wiring validation script verifies the desktop/mobile menus, JavaScript actions, native activity launch methods, and isolated remote SIMKOPDES WebView. The main dashboard also displays direct SIMKOPDES quick actions.
+
+
+The service-worker cache name is advanced to `agriattend-shell-v1.8.6` and calls `skipWaiting()` and `clients.claim()` so the updated JavaScript and styles are not shadowed by an older cached shell.
