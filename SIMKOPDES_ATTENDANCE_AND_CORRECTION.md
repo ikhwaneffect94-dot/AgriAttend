@@ -1,4 +1,4 @@
-# SIMKOPDES attendance and correction workflow — AgriAttend 1.8.3
+# SIMKOPDES attendance and correction workflow — AgriAttend 1.8.4
 
 ## Officially documented daily presensi
 
@@ -123,3 +123,8 @@ Implementasi pihak ketiga yang ditelusuri memetakan `POST /regional-facilitator-
 - `createdAt` selalu menyimpan waktu pengajuan saat ini; `eventDateTime` menyimpan waktu kejadian yang dimohonkan.
 - Foto, koordinat EXIF, metadata waktu, alasan, koperasi, dan nama pengesah logbook tersimpan terenkripsi di Android Keystore.
 - Pengunggahan server masih menunggu endpoint waktu/retensi offline terverifikasi; label aplikasi tidak mengklaim draf lokal sebagai presensi resmi.
+
+
+## Direct sidebar access (v1.8.4)
+
+The main sidebar contains direct shortcuts for **Login SIMKOPDES**, **Absen SIMKOPDES**, and **Bukti / Backdate** in addition to the SIMKOPDES workspace page. Login and attendance use the isolated SIMKOPDES WebView. Backdate opens the encrypted local evidence/correction panel.
