@@ -71,45 +71,167 @@ function fmtDate(value, opts={day:'2-digit',month:'short',year:'numeric'}){retur
 function fmtTime(value){return new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(value));}
 function showToast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500);}
 function initials(name){return (name||'IM').trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()||'').join('')||'IM';}
-function clockTick(){const now=new Date();$('#liveClock').textContent=fmtTime(now);$('#liveDay').textContent=fmtDate(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#todayDate').textContent=fmtDate(now,{weekday:'short',day:'numeric',month:'short'});const larkClock=$('#larkLiveClock');if(larkClock)larkClock.textContent=fmtTime(now);}
-function setLarkLoginMessage(text,kind='info'){
-  const message=$('#larkLoginMessage');
-  if(!message)return;
-  message.textContent=text;
-  message.classList.remove('is-error','is-info','is-success');
-  message.classList.add(kind==='error'?'is-error':kind==='success'?'is-success':'is-info');
+let simkopdesDrafts = [];
+let simkopdesGps = null;
+let simkopdesPhotoPreviewUrl = null;
+function clockTick(){
+  const now=new Date();
+  $('#liveClock').textContent=fmtTime(now);
+  $('#liveDay').textContent=fmtDate(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#todayDate').textContent=fmtDate(now,{weekday:'short',day:'numeric',month:'short'});
+  const capture=$('#simkopdesCaptureTime');
+  if(capture)capture.textContent=fmtDate(now,{day:'2-digit',month:'long',year:'numeric'})+' · '+fmtTime(now);
 }
-function beginLarkEmailLogin(){
-  const input=$('#larkLoginEmail'),button=$('#beginLarkLogin');
-  if(!input)return;
-  const email=input.value.trim();
-  if(!email){
-    setLarkLoginMessage('Email Lark belum diisi. Masukkan alamat email yang terdaftar, lalu tekan Lanjutkan.','error');
-    input.focus();return;
-  }
-  if(!input.checkValidity()){
-    setLarkLoginMessage('Format email belum benar. Contoh: nama@perusahaan.com. Periksa kembali alamat email Lark.','error');
-    input.focus();return;
-  }
-  setLarkLoginMessage('Format email valid. Alur yang akan dibuka setelah konfigurasi adalah verifikasi kode di Lark, lalu pilih profil Agrinas jika Lark menampilkan beberapa akun untuk email ini. Saat ini layar Lark belum bisa dipanggil karena Custom App, App ID, callback OAuth, dan backend belum tersedia; email ini belum dikirim dan belum membuat sesi login.','info');
-  if(button){button.textContent='Menunggu konfigurasi OAuth Lark';button.setAttribute('aria-describedby','larkLoginMessage larkLoginHelp');}
+function openOfficialSimkopdesMobile(){
+  try{
+    if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesMobile==='function'){
+      AndroidBridge.openSimkopdesMobile();return;
+    }
+    window.location.href='https://play.google.com/store/apps/details?id=id.kop.merahputih.kdmp_mobile_app';
+  }catch(_){showToast('SIMKOPDES Mobile tidak dapat dibuka. Coba buka melalui Play Store.');}
 }
-
-function renderLarkWorkspace(){
-  const date=$('#larkDate');
-  if(date)date.textContent=fmtDate(new Date(),{year:'numeric',month:'2-digit',day:'2-digit'});
-  const clock=$('#larkLiveClock');if(clock)clock.textContent=fmtTime(new Date());
-  const account=$('#larkAccountName');if(account)account.textContent='Akun Lark belum dihubungkan';
-  const subtitle=$('#larkAccountSubtitle');if(subtitle)subtitle.textContent='Menunggu konfigurasi aplikasi resmi dari administrator';
-  const location=$('#larkGeofenceStatus');if(location)location.textContent='Belum tersedia';
+function openOfficialSimkopdesPortal(){
+  try{
+    if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesPortal==='function'){
+      AndroidBridge.openSimkopdesPortal();return;
+    }
+    window.location.href='https://simkopdes.go.id/';
+  }catch(_){showToast('Portal SIMKOPDES tidak dapat dibuka.');}
+}
+function loadSimkopdesDrafts(){
+  try{
+    if(window.AndroidBridge&&typeof AndroidBridge.getSimkopdesAttendanceDrafts==='function'){
+      const raw=AndroidBridge.getSimkopdesAttendanceDrafts()||'[]';
+      const parsed=JSON.parse(raw);simkopdesDrafts=Array.isArray(parsed)?parsed:[];
+    }else{
+      simkopdesDrafts=[];
+    }
+  }catch(_){simkopdesDrafts=[];}
+  renderSimkopdesDrafts();
+}
+function persistSimkopdesDrafts(){
+  if(!window.AndroidBridge||typeof AndroidBridge.saveSimkopdesAttendanceDrafts!=='function'){
+    throw new Error('Penyimpanan lokal terenkripsi Android tidak tersedia. Jalankan AgriAttend melalui APK.');
+  }
+  const raw=JSON.stringify(simkopdesDrafts);
+  if(raw.length>12500000)throw new Error('Kapasitas draf bukti terlalu besar. Hapus draf lama terlebih dahulu.');
+  if(!AndroidBridge.saveSimkopdesAttendanceDrafts(raw))throw new Error('Draf gagal disimpan secara terenkripsi di perangkat.');
+  renderSimkopdesDrafts();
+}
+function renderSimkopdesDrafts(){
+  const box=$('#simkopdesDraftList');if(!box)return;
+  if(!simkopdesDrafts.length){box.innerHTML='<div class="empty-state">Belum ada draf SIMKOPDES.</div>';return;}
+  box.innerHTML=simkopdesDrafts.map((d,i)=>{
+    const isCorrection=d.kind==='correction';
+    const when=isCorrection?(d.eventDateTime||d.createdAt):(d.capturedAt||d.createdAt);
+    const label=isCorrection?'Permohonan koreksi':'Bukti presensi harian';
+    const date=when?fmtDate(when,{day:'2-digit',month:'short',year:'numeric'}):'Tanggal tidak tersedia';
+    const time=when?fmtTime(when):'';
+    return '<article class="simkopdes-draft-item"><div><b>'+esc(label)+'</b><span>'+esc(d.cooperativeName||'Koperasi belum diisi')+' · '+esc(date)+' '+esc(time)+'</span><small>'+esc(d.status||'Draf lokal — belum dikirim')+'</small></div><button type="button" class="tiny-btn" data-delete-simkopdes-draft="'+i+'">Hapus</button></article>';
+  }).join('');
+}
+function renderSimkopdesPage(){
+  const capture=$('#simkopdesCaptureTime');if(capture)capture.textContent=fmtDate(new Date(),{day:'2-digit',month:'long',year:'numeric'})+' · '+fmtTime(new Date());
+  const placement=typeof getPlacementDisplayName==='function'?getPlacementDisplayName():'';
+  const coop=$('#simkopdesCoopName');if(coop&&!coop.value&&placement&&placement!=='Belum tersedia')coop.value=placement;
+  const backCoop=$('#simkopdesBackdateCoop');if(backCoop&&!backCoop.value&&coop?.value)backCoop.value=coop.value;
+  const date=$('#simkopdesBackdateDate');if(date&&!date.max)date.max=localYmd(new Date());
+  renderSimkopdesDrafts();
+}
+async function checkSimkopdesGps(){
+  const button=$('#simkopdesCheckGps');
+  if(button){button.disabled=true;button.textContent='Mengambil GPS…';}
+  try{
+    simkopdesGps=await getGps();
+    verifyMockLocation(simkopdesGps);
+    $('#simkopdesGpsCoordinate').textContent=simkopdesGps.latitude.toFixed(6)+', '+simkopdesGps.longitude.toFixed(6);
+    $('#simkopdesGpsAccuracy').textContent='Akurasi ±'+Math.round(simkopdesGps.accuracy)+' m · '+fmtTime(simkopdesGps.capturedAt);
+    showToast('GPS aktual berhasil diambil.');
+    return simkopdesGps;
+  }finally{
+    if(button){button.disabled=false;button.textContent='Ambil GPS aktual';}
+  }
+}
+async function saveSimkopdesPresenceDraft(){
+  const status=$('#simkopdesPresenceStatus'),photo=$('#simkopdesSelfie')?.files?.[0]||null;
+  try{
+    const cooperativeName=$('#simkopdesCoopName').value.trim();
+    const activity=$('#simkopdesActivity').value.trim();
+    const signer=$('#simkopdesSigner').value.trim();
+    if(!cooperativeName||!activity||!signer)throw new Error('Lengkapi koperasi, aktivitas pendampingan, dan nama penandatangan logbook.');
+    if(!$('#simkopdesLogbookSigned').checked)throw new Error('Konfirmasi bahwa logbook benar-benar telah ditandatangani pengurus/pengawas.');
+    if(!photo)throw new Error('Ambil swafoto/bukti lokasi kegiatan terlebih dahulu.');
+    if(photo.size>8*1024*1024)throw new Error('Foto awal maksimal 8 MB.');
+    const gps=simkopdesGps||await checkSimkopdesGps();verifyMockLocation(gps);
+    const compressed=await compressPhoto(photo);
+    if(compressed.size>3*1024*1024)throw new Error('Foto setelah kompresi masih terlalu besar (maksimal 3 MB).');
+    const photoBase64=await fileToBase64(compressed);
+    const entry={
+      id:crypto.randomUUID(),kind:'presence',cooperativeName,activity,signer,createdAt:new Date().toISOString(),
+      capturedAt:gps.capturedAt,latitude:gps.latitude,longitude:gps.longitude,accuracy:gps.accuracy,
+      photoName:photo.name||'swafoto.jpg',photoMimeType:'image/jpeg',photoBase64,
+      status:'Draf lokal — belum tercatat di SIMKOPDES'
+    };
+    simkopdesDrafts.unshift(entry);persistSimkopdesDrafts();
+    $('#simkopdesSelfie').value='';$('#simkopdesSelfiePreview').hidden=true;
+    $('#simkopdesActivity').value='';$('#simkopdesSigner').value='';$('#simkopdesLogbookSigned').checked=false;
+    if(status)status.textContent='Bukti tersimpan terenkripsi di perangkat dengan waktu dan GPS aktual. Untuk presensi resmi, selesaikan pengiriman melalui SIMKOPDES Mobile.';
+    showToast('Bukti presensi lokal berhasil disimpan.');
+  }catch(e){if(status)status.textContent=e.message||'Gagal menyimpan bukti presensi.';showToast(e.message||'Gagal menyimpan bukti.');}
+}
+async function saveSimkopdesCorrectionDraft(){
+  const status=$('#simkopdesCorrectionStatus'),file=$('#simkopdesBackdateEvidence')?.files?.[0]||null;
+  try{
+    const date=$('#simkopdesBackdateDate').value,time=$('#simkopdesBackdateTime').value;
+    const cooperativeName=$('#simkopdesBackdateCoop').value.trim();
+    const reason=$('#simkopdesBackdateReason').value.trim();
+    const signer=$('#simkopdesBackdateSigner').value.trim();
+    if(!date||!time||!cooperativeName||!reason)throw new Error('Isi tanggal, jam kejadian sebenarnya, koperasi, dan alasan koreksi.');
+    const eventDateTime=new Date(date+'T'+time+':00').toISOString();
+    if(new Date(eventDateTime)>new Date())throw new Error('Waktu kejadian tidak boleh berada di masa depan.');
+    let evidenceBase64='',evidenceMime='',evidenceName='';
+    if(file){
+      if(file.size>6*1024*1024)throw new Error('Bukti pendukung maksimal 6 MB.');
+      if(!/^image\//i.test(file.type)&&file.type!=='application/pdf')throw new Error('Bukti harus berupa foto atau PDF.');
+      if(/^image\//i.test(file.type)){
+        const compressed=await compressPhoto(file);
+        if(compressed.size>3*1024*1024)throw new Error('Foto setelah kompresi maksimal 3 MB.');
+        evidenceBase64=await fileToBase64(compressed);evidenceMime='image/jpeg';evidenceName=(file.name||'bukti.jpg').replace(/\.[^.]+$/,'')+'.jpg';
+      }else{
+        evidenceBase64=await fileToBase64(file);evidenceMime=file.type;evidenceName=file.name||'bukti.pdf';
+      }
+    }
+    const entry={
+      id:crypto.randomUUID(),kind:'correction',cooperativeName,eventDateTime,reason,signer,
+      createdAt:new Date().toISOString(),evidenceName,evidenceMime,evidenceBase64,
+      status:'Draf permohonan — perlu diajukan dan diverifikasi secara resmi'
+    };
+    simkopdesDrafts.unshift(entry);persistSimkopdesDrafts();
+    $('#simkopdesBackdateReason').value='';$('#simkopdesBackdateSigner').value='';$('#simkopdesBackdateEvidence').value='';
+    if(status)status.textContent='Draf koreksi tersimpan. Draf ini bukan presensi resmi dan belum dikirim. Ajukan kepada pengelola/Dinas sesuai mekanisme koreksi yang berlaku.';
+    showToast('Draf permohonan koreksi tersimpan.');
+  }catch(e){if(status)status.textContent=e.message||'Draf koreksi gagal disimpan.';showToast(e.message||'Gagal menyimpan draf koreksi.');}
+}
+function deleteSimkopdesDraft(index){
+  if(!Number.isInteger(index)||index<0||index>=simkopdesDrafts.length)return;
+  simkopdesDrafts.splice(index,1);
+  try{persistSimkopdesDrafts();showToast('Draf dihapus dari perangkat.');}
+  catch(e){showToast(e.message||'Draf gagal diperbarui.');}
+}
+function clearSimkopdesDrafts(){
+  if(!simkopdesDrafts.length){showToast('Tidak ada draf untuk dihapus.');return;}
+  if(!confirm('Hapus semua draf bukti presensi dan permohonan koreksi dari perangkat ini?'))return;
+  const previous=simkopdesDrafts;simkopdesDrafts=[];
+  try{persistSimkopdesDrafts();showToast('Semua draf SIMKOPDES dihapus.');}
+  catch(e){simkopdesDrafts=previous;showToast(e.message||'Draf gagal dihapus.');}
 }
 function route(name){
-  const allowed=['home','attendance','lark','calendar','verval','payslip','profile','correction','history','locations']; if(!allowed.includes(name)) name='home';
+  const allowed=['home','attendance','simkopdes','calendar','verval','payslip','profile','correction','history','locations']; if(!allowed.includes(name)) name='home';
   $$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));
   $$('[data-route]').forEach(b=>b.classList.toggle('active',b.dataset.route===name));
-  const labels={home:'Ringkasan',attendance:'Absensi',lark:'Attendance Lark',calendar:'Kalender Absensi',verval:'Pantauan Verval Kopdes',payslip:'Slip Gaji',profile:'Profil Karyawan',correction:'Pengajuan',history:'Riwayat',locations:'Lokasi Kerja'};
+  const labels={home:'Ringkasan',attendance:'Absensi',simkopdes:'SIMKOPDES',calendar:'Kalender Absensi',verval:'Pantauan Verval Kopdes',payslip:'Slip Gaji',profile:'Profil Karyawan',correction:'Pengajuan',history:'Riwayat',locations:'Lokasi Kerja'};
   $('#pageCrumb').textContent=labels[name];
-  if(name==='lark') renderLarkWorkspace(); if(name==='history') renderHistory(); if(name==='locations') renderLocations(); if(name==='verval') renderVervalPage(); if(name==='profile') renderProfilePage(); if(name==='payslip') renderPayslipPage(); if(name==='correction' && session){loadShiftOptions().catch(()=>{});loadOfficialCheckInOutStatuses().catch(e=>showToast('Status pengajuan gagal dimuat: '+readableApiError(e)));} if(name==='calendar' && session) loadCalendarWorkspace(); if(name==='attendance' && session && !companyLocation && !companyLocationResponseReceived && !companyLocationLoading) loadOfficialCompanyLocation().catch(()=>{}); window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='simkopdes') renderSimkopdesPage(); if(name==='history') renderHistory(); if(name==='locations') renderLocations(); if(name==='verval') renderVervalPage(); if(name==='profile') renderProfilePage(); if(name==='payslip') renderPayslipPage(); if(name==='correction' && session){loadShiftOptions().catch(()=>{});loadOfficialCheckInOutStatuses().catch(e=>showToast('Status pengajuan gagal dimuat: '+readableApiError(e)));} if(name==='calendar' && session) loadCalendarWorkspace(); if(name==='attendance' && session && !companyLocation && !companyLocationResponseReceived && !companyLocationLoading) loadOfficialCompanyLocation().catch(()=>{}); window.scrollTo({top:0,behavior:'smooth'});
 }
 function localYmd(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${d}`;}
 function unwrapList(value){
@@ -1061,19 +1183,14 @@ function bindEvents(){
   });
   $$('.segment').forEach(btn=>btn.addEventListener('click',()=>{currentType=btn.dataset.attType;setAttendanceType();}));
   $('#refreshGPS').addEventListener('click',()=>getGps().then(()=>showToast('GPS aktual berhasil diperbarui.')).catch(e=>showToast(e.message)));
-  $('#beginLarkLogin').addEventListener('click',beginLarkEmailLogin);
-  $('#larkLoginEmail').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();beginLarkEmailLogin();}});
-  $('#larkCheckGps').addEventListener('click',async()=>{
-    const button=$('#larkCheckGps');button.disabled=true;button.textContent='Mengambil GPS…';
-    try{
-      const gps=await getGps();
-      $('#larkGpsCoordinate').textContent=gps.latitude.toFixed(6)+', '+gps.longitude.toFixed(6);
-      $('#larkGpsAccuracy').textContent='Akurasi: ±'+Math.round(gps.accuracy)+' m · '+fmtTime(gps.capturedAt);
-      $('#larkGeofenceStatus').textContent='Belum dapat divalidasi';
-      showToast('GPS aktual berhasil dibaca. Radius Lark belum tersedia.');
-    }catch(e){showToast(e.message||'GPS gagal dibaca.');}
-    finally{button.disabled=false;button.textContent='Periksa GPS';}
-  });
+  $('#openSimkopdesMobile').addEventListener('click',openOfficialSimkopdesMobile);
+  $('#openSimkopdesPortal').addEventListener('click',openOfficialSimkopdesPortal);
+  $('#simkopdesCheckGps').addEventListener('click',()=>checkSimkopdesGps().catch(e=>{const s=$('#simkopdesPresenceStatus');if(s)s.textContent=e.message||'GPS gagal diperiksa.';showToast(e.message||'GPS gagal diperiksa.');}));
+  $('#simkopdesSelfie').addEventListener('change',()=>{const f=$('#simkopdesSelfie').files[0],p=$('#simkopdesSelfiePreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!/^image\\//i.test(f.type)){showToast('Pilih berkas foto.');$('#simkopdesSelfie').value='';return;}const img=document.createElement('img');simkopdesPhotoPreviewUrl=URL.createObjectURL(f);img.src=simkopdesPhotoPreviewUrl;p.appendChild(img);p.hidden=false;});
+  $('#saveSimkopdesPresenceDraft').addEventListener('click',saveSimkopdesPresenceDraft);
+  $('#saveSimkopdesCorrectionDraft').addEventListener('click',saveSimkopdesCorrectionDraft);
+  $('#clearSimkopdesDrafts').addEventListener('click',clearSimkopdesDrafts);
+  $('#simkopdesDraftList').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-simkopdes-draft]');if(btn)deleteSimkopdesDraft(Number(btn.dataset.deleteSimkopdesDraft));});
   $('#recordAttendance').addEventListener('click',recordAttendance);
   $('#unlockPayslip').addEventListener('click',verifyPayslipPin);$('#refreshPayslip').addEventListener('click',refreshPayslip);
   $('#payslipPin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verifyPayslipPin();}});
@@ -1114,7 +1231,7 @@ function bindEvents(){
   $('#shiftStartDate').addEventListener('change',()=>{if($('#shiftEndDate').value&&$('#shiftEndDate').value<$('#shiftStartDate').value)$('#shiftEndDate').value=$('#shiftStartDate').value;$('#shiftEndDate').min=$('#shiftStartDate').value||new Date().toISOString().slice(0,10);});
 }
 async function init(){
-  clockTick();setInterval(clockTick,1000);calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);const monthInput=$('#calendarMonth');if(monthInput)monthInput.value=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,'0')}`;bindEvents();renderAll();setAttendanceType();setAttendanceMode('inOffice');
+  clockTick();setInterval(clockTick,1000);loadSimkopdesDrafts();calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);const monthInput=$('#calendarMonth');if(monthInput)monthInput.value=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,'0')}`;bindEvents();renderAll();setAttendanceType();setAttendanceMode('inOffice');
   if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
   await restoreSession();
 }
