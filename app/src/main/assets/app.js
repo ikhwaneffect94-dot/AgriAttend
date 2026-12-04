@@ -83,6 +83,14 @@ function clockTick(){
   const capture=$('#simkopdesCaptureTime');
   if(capture)capture.textContent=fmtDate(now,{day:'2-digit',month:'long',year:'numeric'})+' · '+fmtTime(now);
 }
+function openOfficialSimkopdesLogin(){
+  try{
+    if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesLogin==='function'){
+      AndroidBridge.openSimkopdesLogin();return;
+    }
+    window.location.href='https://simkopdes.go.id/masuk';
+  }catch(_){showToast('Halaman login SIMKOPDES tidak dapat dibuka.');}
+}
 function openOfficialSimkopdesPortal(){
   try{
     if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesPortal==='function'){
@@ -1328,6 +1336,7 @@ function bindEvents(){
   });
   $$('.segment').forEach(btn=>btn.addEventListener('click',()=>{currentType=btn.dataset.attType;setAttendanceType();}));
   $('#refreshGPS').addEventListener('click',()=>getGps().then(()=>showToast('GPS aktual berhasil diperbarui.')).catch(e=>showToast(e.message)));
+  $('#openSimkopdesLogin').addEventListener('click',openOfficialSimkopdesLogin);
   $('#openSimkopdesPortal').addEventListener('click',openOfficialSimkopdesPortal);
   $('#simkopdesCheckGps').addEventListener('click',()=>checkSimkopdesGps().catch(e=>{const s=$('#simkopdesPresenceStatus');if(s)s.textContent=e.message||'GPS gagal diperiksa.';showToast(e.message||'GPS gagal diperiksa.');}));
   $('#simkopdesSelfie').addEventListener('change',()=>{const f=$('#simkopdesSelfie').files[0],p=$('#simkopdesSelfiePreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!/^image\\//i.test(f.type)){showToast('Pilih berkas foto.');$('#simkopdesSelfie').value='';return;}const img=document.createElement('img');simkopdesPhotoPreviewUrl=URL.createObjectURL(f);img.src=simkopdesPhotoPreviewUrl;p.appendChild(img);p.hidden=false;});
