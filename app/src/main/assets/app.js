@@ -162,7 +162,7 @@ async function saveSimkopdesPresenceDraft(){
     if(!$('#simkopdesLogbookSigned').checked)throw new Error('Konfirmasi bahwa logbook benar-benar telah ditandatangani pengurus/pengawas.');
     if(!photo)throw new Error('Ambil swafoto/bukti lokasi kegiatan terlebih dahulu.');
     if(photo.size>8*1024*1024)throw new Error('Foto awal maksimal 8 MB.');
-    const gps=simkopdesGps||await checkSimkopdesGps();verifyMockLocation(gps);
+    const gps=await checkSimkopdesGps();verifyMockLocation(gps);
     const compressed=await compressPhoto(photo);
     if(compressed.size>3*1024*1024)throw new Error('Foto setelah kompresi masih terlalu besar (maksimal 3 MB).');
     const photoBase64=await fileToBase64(compressed);
