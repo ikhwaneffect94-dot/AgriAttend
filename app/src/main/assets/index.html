@@ -95,10 +95,9 @@
         <article class="panel simkopdes-login-panel">
           <div class="simkopdes-login-heading">
             <div class="simkopdes-logo">SK</div>
-            <div><h2>Akses akun SIMKOPDES</h2><p>Login dilakukan di aplikasi atau portal resmi Kementerian Koperasi. AgriAttend tidak meminta maupun menyimpan kata sandi SIMKOPDES.</p></div>
+            <div><h2>Akses akun SIMKOPDES</h2><p>Login dilakukan melalui portal web resmi SIMKOPDES. AgriAttend tidak meminta maupun menyimpan kata sandi SIMKOPDES.</p></div>
           </div>
           <div class="simkopdes-login-actions">
-            <button class="primary-btn" id="openSimkopdesMobile" type="button">Login di SIMKOPDES Mobile <span>→</span></button>
             <button class="outline-btn" id="openSimkopdesPortal" type="button">Buka Portal SIMKOPDES <span>↗</span></button>
           </div>
           <div class="simkopdes-login-note"><b>Catatan integrasi:</b> sesi login dari aplikasi resmi tidak disalin ke AgriAttend. Pengiriman presensi langsung memerlukan endpoint dan izin integrasi resmi; tombol di atas membuka layanan SIMKOPDES yang sebenarnya.</div>
@@ -124,22 +123,22 @@
         </article>
 
         <article class="panel simkopdes-backdate-panel">
-          <div class="panel-head"><div><h3>Permohonan koreksi presensi tanggal sebelumnya</h3><p>Untuk kejadian yang benar-benar berlangsung pada tanggal lampau tetapi belum tercatat.</p></div><span class="tag tag-blue">Koreksi</span></div>
-          <div class="simkopdes-backdate-warning"><b>Perlu diketahui:</b> Juklak yang ditemukan mengatur presensi offline dan sinkronisasi tertunda, tetapi belum membuktikan adanya fitur backdate manual. Form ini hanya menyimpan draf permohonan koreksi; tidak mengubah waktu server dan tidak mengirim presensi palsu.</div>
+          <div class="panel-head"><div><h3>Presensi offline tertunda / koreksi tanggal sebelumnya</h3><p>Untuk kegiatan yang benar-benar berlangsung saat blank spot atau catatan yang belum masuk ke SIMKOPDES.</p></div><span class="tag tag-blue">Offline / Koreksi</span></div>
+          <div class="simkopdes-backdate-warning"><b>Dasar Juklak BA 2026:</b> ketika blank spot, presensi dilakukan saat kegiatan berlangsung, lalu data lokal disinkronkan setelah jaringan tersedia. Pilih foto asli dari kegiatan tersebut. AgriAttend membaca waktu dan koordinat EXIF bila tersedia. Bila metadata tidak lengkap atau tanggalnya diubah manual, draf masuk jalur koreksi manual dan harus diverifikasi pihak berwenang. Form ini belum mengirim catatan ke server SIMKOPDES.</div>
           <div class="simkopdes-form-grid">
-            <div class="field-block"><label for="simkopdesBackdateDate">Tanggal kejadian sebenarnya <em>*</em></label><input type="date" id="simkopdesBackdateDate" required /></div>
-            <div class="field-block"><label for="simkopdesBackdateTime">Perkiraan jam kejadian sebenarnya <em>*</em></label><input type="time" id="simkopdesBackdateTime" required /></div>
+            <div class="field-block"><label for="simkopdesBackdateDate">Tanggal kejadian sebenarnya <em>*</em></label><input type="date" id="simkopdesBackdateDate" required /><small>Diisi otomatis dari metadata foto jika tersedia.</small></div>
+            <div class="field-block"><label for="simkopdesBackdateTime">Jam kejadian sebenarnya <em>*</em></label><input type="time" id="simkopdesBackdateTime" required /><small>Diisi otomatis dari metadata foto jika tersedia.</small></div>
             <div class="field-block full-span"><label for="simkopdesBackdateCoop">Koperasi dampingan <em>*</em></label><input id="simkopdesBackdateCoop" maxlength="180" placeholder="Nama KDKMP / koperasi dampingan" /></div>
             <div class="field-block full-span"><label for="simkopdesBackdateReason">Alasan belum tercatat <em>*</em></label><textarea id="simkopdesBackdateReason" rows="3" maxlength="1200" placeholder="Contoh: blank spot, kendala aplikasi, atau kendala teknis. Jelaskan sesuai kejadian sebenarnya."></textarea></div>
-            <div class="field-block full-span"><label for="simkopdesBackdateEvidence">Bukti pendukung</label><input id="simkopdesBackdateEvidence" type="file" accept="image/*,application/pdf" /><small>Contoh: foto geotag, logbook bertanda tangan, dokumentasi kegiatan, atau bukti gangguan jaringan.</small></div>
+            <div class="field-block full-span"><label for="simkopdesBackdateEvidence">Unggah foto asli / bukti pendukung <em>*</em></label><input id="simkopdesBackdateEvidence" type="file" accept="image/*,application/pdf" /><small>Utamakan foto asli dari kegiatan saat blank spot. EXIF JPEG akan diperiksa sebelum kompresi.</small><p class="simkopdes-form-status" id="simkopdesExifStatus" role="status">Belum ada foto yang diperiksa.</p></div>
             <div class="field-block full-span"><label for="simkopdesBackdateSigner">Nama pengurus/pengawas yang mengesahkan logbook</label><input id="simkopdesBackdateSigner" maxlength="160" placeholder="Nama pengurus/pengawas (bila tersedia)" /></div>
           </div>
-          <button class="primary-btn full" id="saveSimkopdesCorrectionDraft" type="button">Simpan draf permohonan koreksi</button>
+          <button class="primary-btn full" id="saveSimkopdesCorrectionDraft" type="button">Simpan bukti offline / koreksi</button>
           <p class="simkopdes-form-status" id="simkopdesCorrectionStatus" role="status">Draf harus diajukan melalui mekanisme resmi dan diverifikasi pihak yang berwenang. Tidak otomatis mengubah presensi SIMKOPDES.</p>
         </article>
 
         <article class="panel simkopdes-drafts-panel">
-          <div class="panel-head"><div><h3>Draf bukti & koreksi tersimpan</h3><p>Disimpan terenkripsi di perangkat ini; belum dikirim ke server SIMKOPDES.</p></div><button class="text-btn" id="clearSimkopdesDrafts" type="button">Hapus semua</button></div>
+          <div class="panel-head"><div><h3>Antrean bukti offline & koreksi</h3><p>Disimpan terenkripsi di perangkat ini; belum diakui sebagai presensi resmi SIMKOPDES.</p></div><button class="text-btn" id="clearSimkopdesDrafts" type="button">Hapus semua</button></div>
           <div class="simkopdes-draft-list" id="simkopdesDraftList"><div class="empty-state">Belum ada draf SIMKOPDES.</div></div>
         </article>
       </section>
