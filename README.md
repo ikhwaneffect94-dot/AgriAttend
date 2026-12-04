@@ -53,3 +53,6 @@ The bottom navigation includes dedicated **Login SIMKOPDES**, **Absen SIMKOPDES*
 ## UI refresh and SIMKOPDES action fix (v1.8.6)
 
 Fixed collection selectors in route and SIMKOPDES menu active-state updates to prevent a runtime `.forEach is not a function` error. Added a wiring validation step for the three SIMKOPDES actions and refreshed desktop, mobile, dashboard, forms, cards, buttons, and SIMKOPDES workspace styling. The dashboard now displays three SIMKOPDES quick actions.
+
+
+The v1.8.6 service-worker cache is versioned and takes control immediately after the new app shell is installed, preventing old cached JavaScript and styles from masking the navigation fix.
