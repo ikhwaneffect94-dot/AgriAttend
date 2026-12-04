@@ -160,7 +160,7 @@ async function saveSimkopdesPresenceDraft(){
     const signer=$('#simkopdesSigner').value.trim();
     if(!cooperativeName||!activity||!signer)throw new Error('Lengkapi koperasi, aktivitas pendampingan, dan nama penandatangan logbook.');
     if(!$('#simkopdesLogbookSigned').checked)throw new Error('Konfirmasi bahwa logbook benar-benar telah ditandatangani pengurus/pengawas.');
-    if(!photo)throw new Error('Ambil swafoto/bukti lokasi kegiatan terlebih dahulu.');
+    if(!photo)throw new Error('Unggah foto/bukti lokasi kegiatan terlebih dahulu.');
     if(photo.size>8*1024*1024)throw new Error('Foto awal maksimal 8 MB.');
     const gps=await checkSimkopdesGps();verifyMockLocation(gps);
     const compressed=await compressPhoto(photo);
