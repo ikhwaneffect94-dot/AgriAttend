@@ -25,7 +25,7 @@ for (const action of actions) {
   assert.ok(mobile.includes('data-simkopdes-action="' + action + '"'), 'Mobile menu missing ' + action);
   assert.ok(html.includes('data-simkopdes-action="' + action + '"'), 'Dashboard shortcut missing ' + action);
 }
-assert.equal([...js.matchAll(/(?<!\\$)\\$\\('[^']+'\\)\\.forEach/g)].length, 0,
+assert.equal([...js.matchAll(/(?<!\$)\$\('[^']+'\)\.forEach/g)].length, 0,
   'Do not call forEach on a single querySelector result');
 assert.ok(js.includes("$$('[data-route]').forEach"), 'Route active-state selector must return a collection');
 assert.ok(js.includes("$$('[data-simkopdes-action]').forEach"), 'SIMKOPDES active-state selector must return a collection');
