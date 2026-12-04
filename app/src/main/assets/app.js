@@ -206,10 +206,10 @@ function exifDmsToDecimal(values,ref) {
   return value;
 }
 function exifDateToIso(raw,offset) {
-  const m=/^(\\d{4})[:\\-](\\d{2})[:\\-](\\d{2})[ T](\\d{2}):(\\d{2}):(\\d{2})$/.exec(String(raw||'').trim());
+  const m=/^(\d{4})[:\-](\d{2})[:\-](\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/.exec(String(raw||'').trim());
   if(!m)return '';
   const [,y,mo,d,h,mi,se]=m;
-  if(offset&&/^[+-]\\d{2}:?\\d{2}$/.test(offset)){
+  if(offset&&/^[+-]\d{2}:?\d{2}$/.test(offset)){
     const normalized=offset.includes(':')?offset:offset.slice(0,3)+':'+offset.slice(3);
     const date=new Date(y+'-'+mo+'-'+d+'T'+h+':'+mi+':'+se+normalized);
     return Number.isNaN(date.getTime())?'':date.toISOString();
@@ -219,7 +219,7 @@ function exifDateToIso(raw,offset) {
 }
 async function readSimkopdesPhotoMetadata(file) {
   const empty={dateTime:'',latitude:null,longitude:null,hasDate:false,hasGps:false,source:'NONE'};
-  if(!file||(!/image\\/(jpeg|jpg)/i.test(file.type)&&!/\\.jpe?g$/i.test(file.name||'')))return empty;
+  if(!file||(!/image\/(jpeg|jpg)/i.test(file.type)&&!/\.jpe?g$/i.test(file.name||'')))return empty;
   const buffer=await file.arrayBuffer(),view=new DataView(buffer);
   if(view.byteLength<4||view.getUint16(0,false)!==0xFFD8)return empty;
   let offset=2,tiffBase=-1;
@@ -232,7 +232,7 @@ async function readSimkopdesPhotoMetadata(file) {
     const payload=offset+4;
     if(marker===0xE1&&payload+14<=view.byteLength){
       const signature=String.fromCharCode(view.getUint8(payload),view.getUint8(payload+1),view.getUint8(payload+2),view.getUint8(payload+3),view.getUint8(payload+4),view.getUint8(payload+5));
-      if(signature==='Exif\\x00\\x00'){tiffBase=payload+6;break;}
+      if(signature==='Exif\x00\x00'){tiffBase=payload+6;break;}
     }
     offset+=2+length;
   }
@@ -262,7 +262,7 @@ async function readSimkopdesPhotoMetadata(file) {
     if(!dateTime){
       const gpsDate=exifString(view,exifFindEntry(view,tiffBase,gpsPointer,0x1D,little));
       const gpsTime=exifRationals(view,exifFindEntry(view,tiffBase,gpsPointer,7,little),little);
-      const dm=/^(\\d{4}):(\\d{2}):(\\d{2})$/.exec(gpsDate);
+      const dm=/^(\d{4}):(\d{2}):(\d{2})$/.exec(gpsDate);
       if(dm&&gpsTime.length>=3){
         const stamp=Date.UTC(Number(dm[1]),Number(dm[2])-1,Number(dm[3]),Math.floor(gpsTime[0]),Math.floor(gpsTime[1]),Math.floor(gpsTime[2]));
         if(Number.isFinite(stamp))dateTime=new Date(stamp).toISOString();
