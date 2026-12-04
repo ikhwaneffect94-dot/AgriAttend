@@ -95,12 +95,13 @@
         <article class="panel simkopdes-login-panel">
           <div class="simkopdes-login-heading">
             <div class="simkopdes-logo">SK</div>
-            <div><h2>Akses akun SIMKOPDES</h2><p>Login dilakukan melalui portal web resmi SIMKOPDES. AgriAttend tidak meminta maupun menyimpan kata sandi SIMKOPDES.</p></div>
+            <div><h2>Login Manajer KDKMP</h2><p>Masuk menggunakan akun Manajer KDKMP yang sudah diaktifkan. AgriAttend membuka halaman login resmi SIMKOPDES, bukan form tiruan.</p></div>
           </div>
           <div class="simkopdes-login-actions">
-            <button class="outline-btn" id="openSimkopdesPortal" type="button">Buka Portal SIMKOPDES <span>↗</span></button>
+            <button class="primary-btn" id="openSimkopdesLogin" type="button">Login Manajer SIMKOPDES <span>→</span></button>
+            <button class="outline-btn" id="openSimkopdesPortal" type="button">Beranda SIMKOPDES <span>↗</span></button>
           </div>
-          <div class="simkopdes-login-note"><b>Catatan integrasi:</b> sesi login dari aplikasi resmi tidak disalin ke AgriAttend. Pengiriman presensi langsung memerlukan endpoint dan izin integrasi resmi; tombol di atas membuka layanan SIMKOPDES yang sebenarnya.</div>
+          <div class="simkopdes-login-note"><b>Keamanan akun:</b> halaman masuk resmi dibuka di layar khusus tanpa akses ke fungsi internal AgriAttend. Username dan password dimasukkan langsung ke SIMKOPDES; AgriAttend tidak menerima atau menyimpan kata sandi. Setelah selesai, tekan tombol Kembali perangkat untuk kembali ke AgriAttend. Sesi SIMKOPDES belum digunakan untuk mengirim presensi dari AgriAttend.</div>
         </article>
 
         <article class="panel simkopdes-presence-panel">
