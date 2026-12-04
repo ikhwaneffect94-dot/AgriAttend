@@ -1347,7 +1347,7 @@ function bindEvents(){
     if(simkopdesAction){
       e.preventDefault();
       const action=simkopdesAction.dataset.simkopdesAction;
-      $('.side-nav .nav-item').forEach(item=>item.classList.toggle('active',item===simkopdesAction));
+      $('[data-simkopdes-action]').forEach(item=>item.classList.toggle('active',item.dataset.simkopdesAction===action));
       if(action==='login')openOfficialSimkopdesLogin();
       else if(action==='attendance')openOfficialSimkopdesAttendance();
       else if(action==='backdate')openSimkopdesBackdatePanel();
