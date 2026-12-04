@@ -99,6 +99,7 @@
           </div>
           <div class="simkopdes-login-actions">
             <button class="primary-btn" id="openSimkopdesLogin" type="button">Login Manajer SIMKOPDES <span>→</span></button>
+            <button class="secondary-btn" id="openSimkopdesAttendance" type="button">Absen SIMKOPDES <span>↗</span></button>
             <button class="outline-btn" id="openSimkopdesPortal" type="button">Beranda SIMKOPDES <span>↗</span></button>
           </div>
           <div class="simkopdes-login-note"><b>Keamanan akun:</b> halaman masuk resmi dibuka di layar khusus tanpa akses ke fungsi internal AgriAttend. Username dan password dimasukkan langsung ke SIMKOPDES; AgriAttend tidak menerima atau menyimpan kata sandi. Setelah selesai, tekan tombol Kembali perangkat untuk kembali ke AgriAttend. Sesi SIMKOPDES belum digunakan untuk mengirim presensi dari AgriAttend.</div>
@@ -123,7 +124,7 @@
           <p class="simkopdes-form-status" id="simkopdesPresenceStatus" role="status">Draf lokal hanya menjadi bukti pendukung. Ini belum tercatat sebagai presensi resmi di SIMKOPDES.</p>
         </article>
 
-        <article class="panel simkopdes-backdate-panel">
+        <article class="panel simkopdes-backdate-panel" id="simkopdesBackdatePanel">
           <div class="panel-head"><div><h3>Presensi offline tertunda / koreksi tanggal sebelumnya</h3><p>Untuk kegiatan yang benar-benar berlangsung saat blank spot atau catatan yang belum masuk ke SIMKOPDES.</p></div><span class="tag tag-blue">Offline / Koreksi</span></div>
           <div class="simkopdes-backdate-warning"><b>Dasar Juklak BA 2026:</b> ketika blank spot, presensi dilakukan saat kegiatan berlangsung, lalu data lokal disinkronkan setelah jaringan tersedia. Pilih foto asli dari kegiatan tersebut. AgriAttend membaca waktu dan koordinat EXIF bila tersedia. Bila metadata tidak lengkap atau tanggalnya diubah manual, draf masuk jalur koreksi manual dan harus diverifikasi pihak berwenang. Form ini belum mengirim catatan ke server SIMKOPDES.</div>
           <div class="simkopdes-form-grid">
