@@ -4,25 +4,24 @@ AgriAttend keeps its existing AgriConnect HRIS features and replaces the experim
 
 ## SIMKOPDES module
 
-- Opens the official SIMKOPDES Mobile Android application when installed, or its Google Play listing when it is not installed.
-- Provides a link to the official SIMKOPDES portal.
+- Provides a direct link to the official SIMKOPDES web portal. The module does not depend on the cooperative-member Android app.
 - Helps prepare daily attendance evidence: real device timestamp, current GPS coordinates, selfie/photo, cooperative name, activity logbook, and the name of the cooperative officer who signed the logbook.
 - Stores local evidence drafts encrypted with Android Keystore-backed AES-GCM encryption.
-- Provides a separate backdate/correction request draft with the reported event date/time, reason, cooperative, and optional supporting evidence.
+- Provides a delayed offline-evidence / manual-correction flow. JPEG EXIF date and GPS are read before image compression; matching evidence is classified as an offline draft, while incomplete or manually changed metadata is classified as a manual correction draft.
 - Clearly labels local drafts as not yet submitted to SIMKOPDES. It does not change official attendance records.
 
 ## Backdate policy / evidence boundary
 
-The 2026 Business Assistant implementation guideline (Juklak BA KDKMP No. 1 Tahun 2026, printed pages 20–21 and 32) describes daily attendance with a selfie at the assisted cooperative, geotagging for the actual location and time, and a daily logbook signed by a cooperative administrator/supervisor. Where the network is unavailable due to a blank spot, the SIMKOPDES application stores the photo, time, location, documentation, and signed manual logbook locally and synchronizes the records automatically after connectivity returns.
+The Juklak BA KDKMP No. 1 Tahun 2026, printed page 20 (and its sample logbook on printed page 32), specifies attendance with a photo at the assisted cooperative, geotagging for the actual location/time, and a daily logbook signed by a cooperative administrator/supervisor. For a geographical blank spot, it describes storing the photo, time, location, supporting documentation, and signed manual logbook locally, then synchronizing after connectivity returns. The user has confirmed that this operating guidance is also the basis for their Manajer KDKMP attendance workflow.
 
-The guideline material reviewed does not establish a general right or public API for arbitrary manual date editing/backdating. Therefore AgriAttend only prepares a local correction request for genuinely missed/incorrect records. It does not submit a false punch, edit the device capture timestamp, spoof GPS, or mark a draft as an official SIMKOPDES attendance.
+This supports delayed upload of evidence genuinely captured during the activity; it does not itself document an arbitrary edit to a previously submitted server record. AgriAttend therefore separates event time from request creation time, reads original JPEG EXIF date/GPS before compression, and never presents a local draft as an official server record. A manual correction with missing or inconsistent metadata remains a request for authorized review.
 
 ## Login and API boundary
 
-- Login is performed in the official SIMKOPDES Mobile app or official portal. AgriAttend does not collect or store SIMKOPDES credentials.
+- Login is performed through the official SIMKOPDES web portal. AgriAttend does not collect or store SIMKOPDES credentials.
 - Existing `SimkopdesPublicApi.java` remains a read-only client for public/cooperative Verval data; its Bearer token integration is not assumed to authorize attendance writes.
 - Direct attendance posting is not activated because no tenant-approved attendance write API/schema or official correction/backdate procedure has been confirmed.
-- To submit official attendance, open SIMKOPDES Mobile and complete its supported workflow. To correct a missed record, use the officially approved administrator/Dinas procedure with the supporting evidence.
+- The AgriAttend evidence queue is local-only pending validation of the portal's attendance-write request and accepted event-time fields. The official attendance is considered submitted only after the SIMKOPDES portal/riwayat confirms it. Manual corrections with incomplete EXIF evidence must be reviewed by the authorized SIMKOPDES administrator or Dinas.
 
 ## Build
 
