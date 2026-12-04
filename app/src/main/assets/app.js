@@ -394,7 +394,8 @@ function clearSimkopdesDrafts(){
 function route(name){
   const allowed=['home','attendance','simkopdes','calendar','verval','payslip','profile','correction','history','locations']; if(!allowed.includes(name)) name='home';
   $$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));
-  $$('[data-route]').forEach(b=>b.classList.toggle('active',b.dataset.route===name));
+  $('[data-route]').forEach(b=>b.classList.toggle('active',b.dataset.route===name));
+  $('[data-simkopdes-action]').forEach(b=>b.classList.toggle('active',name==='simkopdes'&&b.dataset.simkopdesAction==='backdate'));
   const labels={home:'Ringkasan',attendance:'Absensi',simkopdes:'SIMKOPDES',calendar:'Kalender Absensi',verval:'Pantauan Verval Kopdes',payslip:'Slip Gaji',profile:'Profil Karyawan',correction:'Pengajuan',history:'Riwayat',locations:'Lokasi Kerja'};
   $('#pageCrumb').textContent=labels[name];
   if(name==='simkopdes') renderSimkopdesPage(); if(name==='history') renderHistory(); if(name==='locations') renderLocations(); if(name==='verval') renderVervalPage(); if(name==='profile') renderProfilePage(); if(name==='payslip') renderPayslipPage(); if(name==='correction' && session){loadShiftOptions().catch(()=>{});loadOfficialCheckInOutStatuses().catch(e=>showToast('Status pengajuan gagal dimuat: '+readableApiError(e)));} if(name==='calendar' && session) loadCalendarWorkspace(); if(name==='attendance' && session && !companyLocation && !companyLocationResponseReceived && !companyLocationLoading) loadOfficialCompanyLocation().catch(()=>{}); window.scrollTo({top:0,behavior:'smooth'});
@@ -1342,6 +1343,16 @@ async function saveCorrection(e){
 function exportData(){const data={app:'AgriAttend',version:CLIENT_VERSION,exportedAt:new Date().toISOString(),note:'Data riwayat lokal pendamping. Token dan password tidak disertakan.',...state};const filename=`agriattend-export-${new Date().toISOString().slice(0,10)}.json`;const payload=JSON.stringify(data,null,2);if(window.AndroidBridge&&typeof window.AndroidBridge.saveTextFile==='function'){window.AndroidBridge.saveTextFile(filename,payload);showToast('Ekspor dikirim ke folder Download/AgriAttend.');return;}const blob=new Blob([payload],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Ekspor data berhasil dibuat.');}
 function bindEvents(){
   document.addEventListener('click',e=>{
+    const simkopdesAction=e.target.closest('[data-simkopdes-action]');
+    if(simkopdesAction){
+      e.preventDefault();
+      const action=simkopdesAction.dataset.simkopdesAction;
+      $('.side-nav .nav-item').forEach(item=>item.classList.toggle('active',item===simkopdesAction));
+      if(action==='login')openOfficialSimkopdesLogin();
+      else if(action==='attendance')openOfficialSimkopdesAttendance();
+      else if(action==='backdate')openSimkopdesBackdatePanel();
+      return;
+    }
     const nav=e.target.closest('[data-route]');if(nav){e.preventDefault();route(nav.dataset.route);if(nav.dataset.kind){currentType=nav.dataset.kind;setAttendanceType();}return;}
     const edit=e.target.closest('[data-edit-location]');if(edit){openLocationEditor(state.locations.find(l=>l.id===edit.dataset.editLocation));return;}
     const del=e.target.closest('[data-delete-location]');if(del){if(confirm('Hapus lokasi ini dari daftar lokal?')){state.locations=state.locations.filter(l=>l.id!==del.dataset.deleteLocation);persist();showToast('Lokasi dihapus.');}return;}
