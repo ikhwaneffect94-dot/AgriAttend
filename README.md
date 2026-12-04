@@ -1,4 +1,4 @@
-# AgriAttend Android v1.8.2 — SIMKOPDES Companion
+# AgriAttend Android v1.8.3 — SIMKOPDES Companion
 
 AgriAttend keeps its existing AgriConnect HRIS features and replaces the experimental Lark screen with a SIMKOPDES companion workspace.
 
@@ -25,11 +25,16 @@ This supports delayed upload of evidence genuinely captured during the activity;
 
 ## Build
 
-- Version: 1.8.2
+- Version: 1.8.3
 - Package: existing AgriAttend Android package
 - CI: JavaScript syntax validation and Android debug APK build.
 
 
-## SIMKOPDES manager sign-in (v1.8.2)
+## SIMKOPDES manager sign-in (v1.8.3)
 
 The SIMKOPDES module now has a dedicated **Login Manajer SIMKOPDES** action. It opens the official `https://simkopdes.go.id/masuk` sign-in page in a separate Android WebView Activity that does not expose AgriAttend's JavaScript bridge to the remote portal. Credentials are entered only on the official SIMKOPDES page and are not read or stored by AgriAttend. Use the device Back button to return to the companion app. The official login session is not yet used as an attendance API credential by AgriAttend.
+
+
+## SIMKOPDES workspace (v1.8.3)
+
+The SIMKOPDES module now offers **Masuk**, **Absen**, and **Bukti / Backdate** navigation. Login and official attendance open in one isolated SIMKOPDES WebView and share its portal session. The remote site has no AgriAttend JavaScript bridge. The **Bukti / Backdate** action returns to the encrypted local evidence and correction forms and scrolls to the backdate section. Official attendance remains submitted through SIMKOPDES itself; a local backdate draft is not represented as a server attendance record.
