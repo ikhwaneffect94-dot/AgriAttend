@@ -38,4 +38,8 @@ assert.ok(activity.includes('https://simkopdes.go.id/masuk'), 'Official login UR
 assert.ok(activity.includes('/pendamping/program-pendamping/absensi'), 'Official attendance URL is missing');
 assert.ok(!activity.includes('addJavascriptInterface'), 'Remote SIMKOPDES WebView must remain isolated');
 assert.ok(activity.includes('EXTRA_OPEN_BACKDATE'), 'Backdate return action is missing');
+const sw = read('app/src/main/assets/sw.js');
+assert.ok(sw.includes('agriattend-shell-v1.8.6'), 'Service worker cache must be versioned with this release');
+assert.ok(sw.includes('self.skipWaiting()'), 'Updated service worker should activate immediately');
+assert.ok(sw.includes('self.clients.claim()'), 'Updated service worker should claim current clients');
 console.log('SIMKOPDES navigation wiring checks passed.');
