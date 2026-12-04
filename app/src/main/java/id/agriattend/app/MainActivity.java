@@ -58,6 +58,7 @@ import android.security.keystore.KeyProperties;
 public class MainActivity extends Activity {
     private static final int REQUEST_LOCATION = 4101;
     private static final int REQUEST_FILE = 4102;
+    private static final int REQUEST_SIMKOPDES_WORKSPACE = 4103;
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String MASTER_HOST = "agriconnect-master.starconnect.id";
     private static final String KEY_ALIAS = "AgriAttendSessionKeyV120";
@@ -179,6 +180,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SIMKOPDES_WORKSPACE && resultCode == RESULT_OK &&
+                data != null && data.getBooleanExtra(SimkopdesLoginActivity.EXTRA_OPEN_BACKDATE, false)) {
+            if (webView != null) {
+                webView.postDelayed(() -> webView.evaluateJavascript(
+                        "if (window.openSimkopdesBackdatePanel) window.openSimkopdesBackdatePanel();", null), 180);
+            }
+            return;
+        }
         if (requestCode == REQUEST_FILE && fileChooserCallback != null) {
             Uri[] results = null;
             if (resultCode == RESULT_OK && data != null) {
@@ -383,11 +392,19 @@ public class MainActivity extends Activity {
     }
 
     private void openOfficialSimkopdesLogin() {
+        openSimkopdesWorkspace(SimkopdesLoginActivity.TAB_LOGIN);
+    }
+    private void openOfficialSimkopdesAttendance() {
+        openSimkopdesWorkspace(SimkopdesLoginActivity.TAB_ATTENDANCE);
+    }
+    private void openSimkopdesWorkspace(String startTab) {
         runOnUiThread(() -> {
             try {
-                startActivity(new Intent(MainActivity.this, SimkopdesLoginActivity.class));
+                Intent intent = new Intent(MainActivity.this, SimkopdesLoginActivity.class);
+                intent.putExtra(SimkopdesLoginActivity.EXTRA_START_TAB, startTab);
+                startActivityForResult(intent, REQUEST_SIMKOPDES_WORKSPACE);
             } catch (Exception e) {
-                Toast.makeText(MainActivity.this, "Halaman login SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
+                Toast.makeText(MainActivity.this, "Workspace SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -673,6 +690,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openSimkopdesLogin() {
             MainActivity.this.openOfficialSimkopdesLogin();
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesAttendance() {
+            MainActivity.this.openOfficialSimkopdesAttendance();
         }
 
         @JavascriptInterface
