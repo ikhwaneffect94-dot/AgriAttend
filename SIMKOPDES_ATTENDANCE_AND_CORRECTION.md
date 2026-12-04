@@ -12,7 +12,6 @@ The 2026 Petunjuk Pelaksanaan Business Assistant KDKMP, Nomor 1 Tahun 2026, prin
 References:
 - Juklak BA KDKMP No. 1 Tahun 2026, printed pages 20–21 and 32: https://updesa.com/wp-content/uploads/2026/03/Juklak-BA-2026.pdf
 - Official SIMKOPDES services page: https://simkopdes.go.id/layanan
-- Official Google Play listing: https://play.google.com/store/apps/details?id=id.kop.merahputih.kdmp_mobile_app
 - SIMKOPDES terms: https://simkopdes.go.id/syarat-dan-ketentuan
 
 ## What has not been verified
