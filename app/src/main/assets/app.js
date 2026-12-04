@@ -83,14 +83,6 @@ function clockTick(){
   const capture=$('#simkopdesCaptureTime');
   if(capture)capture.textContent=fmtDate(now,{day:'2-digit',month:'long',year:'numeric'})+' · '+fmtTime(now);
 }
-function openOfficialSimkopdesMobile(){
-  try{
-    if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesMobile==='function'){
-      AndroidBridge.openSimkopdesMobile();return;
-    }
-    window.location.href='https://play.google.com/store/apps/details?id=id.kop.merahputih.kdmp_mobile_app';
-  }catch(_){showToast('SIMKOPDES Mobile tidak dapat dibuka. Coba buka melalui Play Store.');}
-}
 function openOfficialSimkopdesPortal(){
   try{
     if(window.AndroidBridge&&typeof AndroidBridge.openSimkopdesPortal==='function'){
