@@ -57,7 +57,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="security-note"><span class="security-dot"></span><div><b>Mode pendamping</b><small>Data tersimpan di perangkat</small></div></div>
-        <button class="logout-btn" id="logoutBtn">Keluar dari AgriConnect ↗</button><div class="sidebar-version">Versi 1.5.8 · Android</div>
+        <button class="logout-btn" id="logoutBtn">Keluar dari AgriConnect ↗</button><div class="sidebar-version">Versi 1.8.6 · Android</div>
       </div>
     </aside>
 
@@ -84,6 +84,17 @@
           <article class="action-card checkin-card"><div class="action-art checkin-art"><span>↗</span></div><div class="action-copy"><span class="tag tag-green">CHECK IN</span><h3>Absen Masuk</h3><p>Kirim lokasi GPS aktual ke layanan AgriConnect.</p><button class="primary-btn" data-route="attendance" data-kind="CHECKIN">Buka Absen Masuk <span>→</span></button></div></article>
           <article class="action-card checkout-card"><div class="action-art checkout-art"><span>↙</span></div><div class="action-copy"><span class="tag tag-blue">CHECK OUT</span><h3>Absen Pulang</h3><p>Kirim permintaan CHECKOUT resmi ke layanan AgriConnect.</p><button class="secondary-btn" data-route="attendance" data-kind="CHECKOUT">Buka Absen Pulang <span>→</span></button></div></article>
         </div>
+        <section class="simkopdes-home-strip">
+          <div class="simkopdes-home-heading">
+            <div><span class="eyebrow">RUANG KERJA MANAGER</span><h2>SIMKOPDES</h2><p>Akses langsung akun Manajer KDKMP, presensi resmi, dan permohonan bukti offline.</p></div>
+            <span class="simkopdes-home-status"><i></i> Portal resmi</span>
+          </div>
+          <div class="simkopdes-home-actions">
+            <button class="simkopdes-home-action" type="button" data-simkopdes-action="login"><span class="simkopdes-home-icon">↪</span><span><b>Login SIMKOPDES</b><small>Masuk akun Manajer</small></span><i>→</i></button>
+            <button class="simkopdes-home-action" type="button" data-simkopdes-action="attendance"><span class="simkopdes-home-icon">◷</span><span><b>Absen SIMKOPDES</b><small>Check-in, check-out, riwayat</small></span><i>→</i></button>
+            <button class="simkopdes-home-action" type="button" data-simkopdes-action="backdate"><span class="simkopdes-home-icon">▤</span><span><b>Bukti / Backdate</b><small>Bukti offline dan koreksi</small></span><i>→</i></button>
+          </div>
+        </section>
         <div class="bottom-grid">
           <article class="panel recent-panel"><div class="panel-head"><div><h3>Aktivitas terbaru</h3><p>Aktivitas yang tercatat pada perangkat ini</p></div><button class="text-btn" data-route="history">Lihat semua →</button></div><div id="recentList" class="recent-list"></div></article>
           <article class="panel guide-panel"><div class="panel-head"><div><h3>Butuh koreksi absensi?</h3><p>Untuk kejadian lupa absen atau kesalahan pencatatan.</p></div><span class="guide-icon">✎</span></div><div class="guide-box"><b>Ajukan tanggal dan waktu yang seharusnya</b><span>Lengkapi alasan dan lampiran pendukung. Permintaan koreksi harus ditinjau pihak berwenang.</span></div><button class="outline-btn full" data-route="correction">Buat pengajuan koreksi <span>→</span></button></article>
@@ -92,7 +103,7 @@
 
       <section class="page" id="page-simkopdes">
         <div class="page-title-row">
-          <div><div class="eyebrow">PRESENSI & PENDAMPINGAN</div><h1>SIMKOPDES</h1><p class="subhead">Login resmi, bukti presensi harian, dan permohonan koreksi tanggal sebelumnya.</p></div>
+          <div><div class="eyebrow">MANAGER WORKSPACE / KDKMP</div><h1>Ruang SIMKOPDES</h1><p class="subhead">Login Manajer, presensi harian resmi, serta bukti offline dan koreksi absensi.</p></div>
           <span class="simkopdes-status-pill"><i></i> Portal resmi</span>
         </div>
 
