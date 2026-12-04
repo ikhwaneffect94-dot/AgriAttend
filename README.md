@@ -1,4 +1,4 @@
-# AgriAttend Android v1.8.5 — SIMKOPDES Companion
+# AgriAttend Android v1.8.6 — SIMKOPDES Companion
 
 AgriAttend keeps its existing AgriConnect HRIS features and replaces the experimental Lark screen with a SIMKOPDES companion workspace.
 
@@ -25,26 +25,31 @@ This supports delayed upload of evidence genuinely captured during the activity;
 
 ## Build
 
-- Version: 1.8.5
+- Version: 1.8.6
 - Package: existing AgriAttend Android package
 - CI: JavaScript syntax validation and Android debug APK build.
 
 
-## SIMKOPDES manager sign-in (v1.8.5)
+## SIMKOPDES manager sign-in (v1.8.6)
 
 The SIMKOPDES module now has a dedicated **Login Manajer SIMKOPDES** action. It opens the official `https://simkopdes.go.id/masuk` sign-in page in a separate Android WebView Activity that does not expose AgriAttend's JavaScript bridge to the remote portal. Credentials are entered only on the official SIMKOPDES page and are not read or stored by AgriAttend. Use the device Back button to return to the companion app. The official login session is not yet used as an attendance API credential by AgriAttend.
 
 
-## SIMKOPDES workspace (v1.8.5)
+## SIMKOPDES workspace (v1.8.6)
 
 The SIMKOPDES module now offers **Masuk**, **Absen**, and **Bukti / Backdate** navigation. Login and official attendance open in one isolated SIMKOPDES WebView and share its portal session. The remote site has no AgriAttend JavaScript bridge. The **Bukti / Backdate** action returns to the encrypted local evidence and correction forms and scrolls to the backdate section. Official attendance remains submitted through SIMKOPDES itself; a local backdate draft is not represented as a server attendance record.
 
 
-## Dedicated SIMKOPDES sidebar menu (v1.8.5)
+## Dedicated SIMKOPDES sidebar menu (v1.8.6)
 
 The sidebar exposes three direct entries: **Login SIMKOPDES**, **Absen SIMKOPDES**, and **Bukti / Backdate**. Users no longer need to enter the SIMKOPDES workspace page first to reach these actions.
 
 
-## Direct mobile SIMKOPDES navigation (v1.8.5)
+## Direct mobile SIMKOPDES navigation (v1.8.6)
 
 The bottom navigation includes dedicated **Login SIMKOPDES**, **Absen SIMKOPDES**, and **Bukti / Backdate** shortcuts. These remain visible when the desktop sidebar is hidden on phones.
+
+
+## UI refresh and SIMKOPDES action fix (v1.8.6)
+
+Fixed collection selectors in route and SIMKOPDES menu active-state updates to prevent a runtime `.forEach is not a function` error. Added a wiring validation step for the three SIMKOPDES actions and refreshed desktop, mobile, dashboard, forms, cards, buttons, and SIMKOPDES workspace styling. The dashboard now displays three SIMKOPDES quick actions.
