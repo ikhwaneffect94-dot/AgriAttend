@@ -1,4 +1,4 @@
-# AgriAttend Android v1.8.0 — SIMKOPDES Companion
+# AgriAttend Android v1.8.1 — SIMKOPDES Companion
 
 AgriAttend keeps its existing AgriConnect HRIS features and replaces the experimental Lark screen with a SIMKOPDES companion workspace.
 
@@ -25,6 +25,6 @@ This supports delayed upload of evidence genuinely captured during the activity;
 
 ## Build
 
-- Version: 1.8.0
+- Version: 1.8.1
 - Package: existing AgriAttend Android package
 - CI: JavaScript syntax validation and Android debug APK build.
