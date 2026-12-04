@@ -59,3 +59,7 @@
 .simkopdes-login-actions button{flex:1 1 180px;min-height:42px}
 #simkopdesBackdatePanel{scroll-margin-top:18px}
 @media(max-width:760px){.simkopdes-login-actions{display:grid;grid-template-columns:1fr}.simkopdes-login-actions button{width:100%}}
+
+/* v1.8.4 dedicated SIMKOPDES sidebar actions */
+.simkopdes-nav-action{padding-left:18px}
+.simkopdes-nav-action .nav-icon{font-size:14px}
