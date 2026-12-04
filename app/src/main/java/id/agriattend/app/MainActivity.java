@@ -68,7 +68,6 @@ public class MainActivity extends Activity {
     private static final String SIMKOPDES_KEY_ALIAS = "AgriAttendSimkopdesApiKeyV161";
     private static final String SIMKOPDES_DRAFT_KEY_ALIAS = "AgriAttendSimkopdesDraftKeyV180";
     private static final String SIMKOPDES_DRAFT_FILE = "simkopdes_attendance_drafts.enc";
-    private static final String SIMKOPDES_MOBILE_PACKAGE = "id.kop.merahputih.kdmp_mobile_app";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
@@ -375,23 +374,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void openOfficialSimkopdesMobile() {
-        try {
-            Intent launch = getPackageManager().getLaunchIntentForPackage(SIMKOPDES_MOBILE_PACKAGE);
-            if (launch != null) {
-                startActivity(launch);
-                return;
-            }
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + SIMKOPDES_MOBILE_PACKAGE)));
-            } catch (ActivityNotFoundException noStore) {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + SIMKOPDES_MOBILE_PACKAGE)));
-            }
-        } catch (Exception e) {
-            Toast.makeText(this, "SIMKOPDES Mobile belum dapat dibuka.", Toast.LENGTH_LONG).show();
-        }
-    }
-
     private void openOfficialSimkopdesPortal() {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://simkopdes.go.id/")));
@@ -671,11 +653,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean saveSimkopdesAttendanceDrafts(String json) {
             return MainActivity.this.writeSimkopdesAttendanceDrafts(json);
-        }
-
-        @JavascriptInterface
-        public void openSimkopdesMobile() {
-            MainActivity.this.openOfficialSimkopdesMobile();
         }
 
         @JavascriptInterface
