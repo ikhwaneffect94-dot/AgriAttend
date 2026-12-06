@@ -2,7 +2,7 @@
 const STORE = 'agriattend.v1';
 const MASTER_API = 'https://agriconnect-master.starconnect.id';
 const CLIENT_APP = 'AgriAttend';
-const CLIENT_VERSION = '1.6.2';
+const CLIENT_VERSION = '1.6.1';
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const state = loadState();
@@ -434,14 +434,6 @@ async function compressPhoto(file){
   const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
   if(!blob)throw new Error('Foto gagal dikompresi.');return blob;
-}
-function getFileMimeType(file){
-  const declared=String(file?.type||'').toLowerCase();
-  if(declared.startsWith('image/'))return declared;
-  if(declared&&declared!=='application/octet-stream')return declared;
-  const extension=String(file?.name||'').split('.').pop().toLowerCase();
-  const imageTypes={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',heic:'image/heic',heif:'image/heif'};
-  return imageTypes[extension]||declared||'application/octet-stream';
 }
 function fileToBase64(file){
   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const value=String(reader.result||'');resolve(value.split(',')[1]||'');};reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(file);});
@@ -971,12 +963,11 @@ async function recordAttendance(){
     const photo=$('#attendancePhoto').files[0]||null;
     if(selfieRequired&&!photo)throw new Error('Tenant mewajibkan foto selfie. Ambil atau pilih foto terlebih dahulu.');
     if(photo&&photo.size>15*1024*1024)throw new Error('Ukuran file foto maksimal 15 MB sebelum kompresi.');
-    const photoMime=photo?getFileMimeType(photo):'';
-    if(photo&&!photoMime.startsWith('image/'))throw new Error('Lampiran absensi harus berupa gambar (JPG, PNG, atau WEBP).');
+    if(photo&&!/^image\//i.test(photo.type))throw new Error('Lampiran absensi harus berupa gambar.');
     let device={};try{device=JSON.parse(AndroidBridge.getDeviceInfo()||'{}');}catch(_){device={};}
     const payload={actualLatEnc:btoa(String(gps.latitude)),actualLngEnc:btoa(String(gps.longitude)),outOfOffice:isOutside,purpose,remark:isOutside?remarkInput:'In The Office',type:currentType,scApps:CLIENT_APP,scVersion:CLIENT_VERSION,deviceId:device.deviceId||'',deviceName:device.deviceName||'',deviceModel:device.deviceModel||'',devicePlatform:'android',deviceOs:'android',deviceOsVersion:device.deviceOsVersion||'',deviceAndroidSdkVersion:device.deviceAndroidSdkVersion||'',deviceManufacturer:device.deviceManufacturer||'',deviceVirtual:!!device.deviceVirtual,deviceWebviewVersion:device.deviceWebviewVersion||''};
     const requestBody={checkinout:base64Utf8(JSON.stringify(payload))};
-    if(photo){const compressed=await compressPhoto(photo);const outputMime=getFileMimeType({type:compressed.type||photoMime,name:photo.name});const baseName=(photo.name||'attendance').replace(/\.[^.]+$/,'')||'attendance';const extension=outputMime==='image/png'?'png':outputMime==='image/webp'?'webp':outputMime==='image/heic'?'heic':outputMime==='image/heif'?'heif':'jpg';requestBody.fileName=baseName+'.'+extension;requestBody.photoMimeType=outputMime;requestBody.photoBase64=await fileToBase64(compressed);}
+    if(photo){const compressed=await compressPhoto(photo);requestBody.fileName=(photo.name||'attendance').replace(/\.[^.]+$/,'')+'.jpg';requestBody.photoMimeType='image/jpeg';requestBody.photoBase64=await fileToBase64(compressed);}
     const response=await apiJsonWithRefresh('POST',session.urlApi+'/api/user/self-service/check-in-out/v1/request',requestBody,'attendance');
     const ticket=response?.id||response?.requestId||response?.ticketNo||response?.ticketNumber||response?.data?.id||response?.data?.requestId||'';
     const rec={id:crypto.randomUUID(),kind:currentType,recordedAt:gps.capturedAt,latitude:gps.latitude,longitude:gps.longitude,accuracy:gps.accuracy,locationName:isOutside?'Di luar kantor':'Di kantor',serverTicket:String(ticket||''),serverStatus:'Terkirim',remark:isOutside?remarkInput:'In The Office',photoName:photo?.name||''};
@@ -1018,7 +1009,7 @@ async function saveCorrection(e){
       absenceDate:`${date}T${time}:00`
     };
     const requestBody={checkinout:base64Utf8(JSON.stringify(payload)),files:[]};
-    for(const file of files){requestBody.files.push({fileName:file.name,fileMimeType:getFileMimeType(file),fileBase64:await fileToBase64(file)});}
+    for(const file of files){requestBody.files.push({fileName:file.name,fileMimeType:file.type||'application/octet-stream',fileBase64:await fileToBase64(file)});}
     const response=await apiJsonWithRefresh('POST',session.urlApi+'/api/user/self-service/check-in-out/backdate/v1/request',requestBody,'attendance');
     const ticket=response?.id||response?.requestId||response?.ticketNo||response?.ticketNumber||response?.data?.id||response?.data?.requestId||'';
     const item={id:crypto.randomUUID(),kind:payload.type,createdAt:new Date().toISOString(),requestedDate:date,requestedTime:time,purpose,reason,attachmentNames:files.map(f=>f.name),serverTicket:String(ticket||''),serverStatus:'Terkirim',locationName:'Di kantor'};
@@ -1046,7 +1037,7 @@ function bindEvents(){
   $('#refreshRequestStatuses').addEventListener('click',()=>loadOfficialCheckInOutStatuses().then(()=>showToast('Status pengajuan diperbarui.')).catch(e=>showToast('Gagal memuat status: '+readableApiError(e))));
   $('#refreshCompanyLocation').addEventListener('click',()=>loadOfficialCompanyLocation().then(()=>showToast('Lokasi kantor berhasil dimuat dari AgriConnect.')).catch(e=>showToast(readableApiError(e))));
   $$('[data-attendance-mode]').forEach(b=>b.addEventListener('click',()=>setAttendanceMode(b.dataset.attendanceMode)));
-  $('#attendancePhoto').addEventListener('change',()=>{const f=$('#attendancePhoto').files[0];const p=$('#photoPreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!getFileMimeType(f).startsWith('image/')){showToast('Pilih berkas gambar (JPG, PNG, atau WEBP).');$('#attendancePhoto').value='';return;}const img=document.createElement('img');img.src=URL.createObjectURL(f);p.appendChild(img);p.hidden=false;});
+  $('#attendancePhoto').addEventListener('change',()=>{const f=$('#attendancePhoto').files[0];const p=$('#photoPreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!f.type.startsWith('image/')){showToast('Pilih berkas gambar.');$('#attendancePhoto').value='';return;}const img=document.createElement('img');img.src=URL.createObjectURL(f);p.appendChild(img);p.hidden=false;});
   $('#correctionForm').addEventListener('submit',saveCorrection);$('#exportAll').addEventListener('click',exportData);
   $$('[data-history-filter]').forEach(b=>b.addEventListener('click',()=>{historyFilter=b.dataset.historyFilter;$$('[data-history-filter]').forEach(x=>x.classList.toggle('active',x===b));renderHistory();}));
   $('#clearHistory').addEventListener('click',()=>{if(confirm('Hapus seluruh catatan dan draf koreksi lokal? Tindakan ini tidak dapat dibatalkan.')){state.attendance=[];state.corrections=[];persist();showToast('Riwayat lokal dihapus.');}});
