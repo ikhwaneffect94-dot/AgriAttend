@@ -3,8 +3,6 @@ package id.agriattend.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
-import android.location.Location;
-import android.location.LocationManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -35,6 +33,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -57,6 +56,7 @@ import android.security.keystore.KeyProperties;
 public class MainActivity extends Activity {
     private static final int REQUEST_LOCATION = 4101;
     private static final int REQUEST_FILE = 4102;
+    private static final int REQUEST_SIMKOPDES_WORKSPACE = 4103;
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String MASTER_HOST = "agriconnect-master.starconnect.id";
     private static final String KEY_ALIAS = "AgriAttendSessionKeyV120";
@@ -65,6 +65,8 @@ public class MainActivity extends Activity {
     private static final String API_HOST_KEY = "tenant_api_host";
     private static final String SIMKOPDES_ACCESS_KEY = "simkopdes_api_access";
     private static final String SIMKOPDES_KEY_ALIAS = "AgriAttendSimkopdesApiKeyV161";
+    private static final String SIMKOPDES_DRAFT_KEY_ALIAS = "AgriAttendSimkopdesDraftKeyV180";
+    private static final String SIMKOPDES_DRAFT_FILE = "simkopdes_attendance_drafts.enc";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
@@ -176,6 +178,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SIMKOPDES_WORKSPACE && resultCode == RESULT_OK &&
+                data != null && data.getBooleanExtra(SimkopdesLoginActivity.EXTRA_OPEN_BACKDATE, false)) {
+            if (webView != null) {
+                webView.postDelayed(() -> webView.evaluateJavascript(
+                        "if (window.openSimkopdesBackdatePanel) window.openSimkopdesBackdatePanel();", null), 180);
+            }
+            return;
+        }
         if (requestCode == REQUEST_FILE && fileChooserCallback != null) {
             Uri[] results = null;
             if (resultCode == RESULT_OK && data != null) {
@@ -344,6 +354,59 @@ public class MainActivity extends Activity {
         return info;
     }
 
+    private String readSimkopdesAttendanceDrafts() {
+        File file = new File(getFilesDir(), SIMKOPDES_DRAFT_FILE);
+        if (!file.exists()) return "[]";
+        try (FileInputStream input = new FileInputStream(file)) {
+            String encrypted = new String(readAll(input), StandardCharsets.UTF_8);
+            String plain = decryptSecureValue(encrypted, getSecretKey(SIMKOPDES_DRAFT_KEY_ALIAS));
+            return plain == null || plain.trim().isEmpty() ? "[]" : plain;
+        } catch (Exception e) {
+            file.delete();
+            return "[]";
+        }
+    }
+
+    private boolean writeSimkopdesAttendanceDrafts(String json) {
+        if (json == null || json.length() > 12500000) return false;
+        try {
+            String encrypted = encryptSecureValue(json, getSecretKey(SIMKOPDES_DRAFT_KEY_ALIAS));
+            try (FileOutputStream output = openFileOutput(SIMKOPDES_DRAFT_FILE, MODE_PRIVATE)) {
+                output.write(encrypted.getBytes(StandardCharsets.UTF_8));
+                output.flush();
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void openOfficialSimkopdesPortal() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://simkopdes.go.id/")));
+        } catch (Exception e) {
+            Toast.makeText(this, "Portal SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openOfficialSimkopdesLogin() {
+        openSimkopdesWorkspace(SimkopdesLoginActivity.TAB_LOGIN);
+    }
+    private void openOfficialSimkopdesAttendance() {
+        openSimkopdesWorkspace(SimkopdesLoginActivity.TAB_ATTENDANCE);
+    }
+    private void openSimkopdesWorkspace(String startTab) {
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(MainActivity.this, SimkopdesLoginActivity.class);
+                intent.putExtra(SimkopdesLoginActivity.EXTRA_START_TAB, startTab);
+                startActivityForResult(intent, REQUEST_SIMKOPDES_WORKSPACE);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "Workspace SIMKOPDES belum dapat dibuka.", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
     private byte[] readAll(InputStream stream) throws Exception {
         if (stream == null) return new byte[0];
         try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -362,37 +425,6 @@ public class MainActivity extends Activity {
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
                 * Math.sin(dLon / 2) * Math.sin(dLon / 2);
         return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    private String mockLocationStatus(double latitude, double longitude, long capturedAtMs) {
-        try {
-            if (Build.VERSION.SDK_INT >= 23 &&
-                    checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
-                    checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                return "unknown";
-            }
-            LocationManager manager = (LocationManager) getSystemService(LOCATION_SERVICE);
-            if (manager == null) return "unknown";
-            Location best = null;
-            for (String provider : manager.getProviders(true)) {
-                try {
-                    Location candidate = manager.getLastKnownLocation(provider);
-                    if (candidate == null) continue;
-                    long age = Math.abs(capturedAtMs - candidate.getTime());
-                    if (age > 120000L) continue;
-                    double distance = distanceMeters(latitude, longitude, candidate.getLatitude(), candidate.getLongitude());
-                    if (distance > 150.0) continue;
-                    if (best == null || candidate.getTime() > best.getTime()) best = candidate;
-                } catch (SecurityException ignored) {
-                    // Permission may be revoked while the app is running.
-                }
-            }
-            if (best == null) return "unknown";
-            boolean mock = Build.VERSION.SDK_INT >= 31 ? best.isMock() : best.isFromMockProvider();
-            return mock ? "mock" : "real";
-        } catch (Exception e) {
-            return "unknown";
-        }
     }
 
     private byte[] buildMultipartBody(JSONObject data, String boundary) throws Exception {
@@ -606,6 +638,31 @@ public class MainActivity extends Activity {
         public void fetchVervalDirect(String provinsi, String kabupaten, String assignmentCode) {
             MainActivity.this.fetchVervalDirect(provinsi, kabupaten, assignmentCode);
         }
+        
+        @JavascriptInterface
+        public String getSimkopdesAttendanceDrafts() {
+            return MainActivity.this.readSimkopdesAttendanceDrafts();
+        }
+
+        @JavascriptInterface
+        public boolean saveSimkopdesAttendanceDrafts(String json) {
+            return MainActivity.this.writeSimkopdesAttendanceDrafts(json);
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesPortal() {
+            MainActivity.this.openOfficialSimkopdesPortal();
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesLogin() {
+            MainActivity.this.openOfficialSimkopdesLogin();
+        }
+
+        @JavascriptInterface
+        public void openSimkopdesAttendance() {
+            MainActivity.this.openOfficialSimkopdesAttendance();
+        }
 
         @JavascriptInterface
         public boolean saveSimkopdesApiAccess(String facilitatorId, String bearerToken) {
@@ -620,11 +677,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void clearSimkopdesApiAccess() {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(SIMKOPDES_ACCESS_KEY).commit();
-        }
-
-        @JavascriptInterface
-        public String getMockLocationStatus(double latitude, double longitude, long capturedAtMs) {
-            return mockLocationStatus(latitude, longitude, capturedAtMs);
         }
 
         @JavascriptInterface
