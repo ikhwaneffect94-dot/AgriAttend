@@ -39,7 +39,7 @@ assert.ok(activity.includes('/pendamping/program-pendamping/absensi'), 'Official
 assert.ok(!activity.includes('addJavascriptInterface'), 'Remote SIMKOPDES WebView must remain isolated');
 assert.ok(activity.includes('EXTRA_OPEN_BACKDATE'), 'Backdate return action is missing');
 const sw = read('app/src/main/assets/sw.js');
-assert.ok(sw.includes('agriattend-shell-v1.8.7'), 'Service worker cache must be versioned with this release');
+assert.ok(sw.includes('agriattend-shell-v1.8.8'), 'Service worker cache must be versioned with this release');
 assert.ok(sw.includes('self.skipWaiting()'), 'Updated service worker should activate immediately');
 assert.ok(sw.includes('self.clients.claim()'), 'Updated service worker should claim current clients');
 
@@ -54,6 +54,6 @@ assert.ok(!js.includes('verifyMockLocation('), 'AgriConnect must not run the moc
 assert.ok(!js.includes('getMockLocationStatus'), 'AgriConnect JavaScript bridge must not call mock-location detector');
 assert.ok(!main.includes('getMockLocationStatus') && !main.includes('mockLocationStatus('), 'Native mock-location detector and bridge must be removed');
 const appVersion = read('app/build.gradle');
-assert.ok(appVersion.includes("versionCode 32") && appVersion.includes("versionName '1.8.7'"), 'App version must be bumped for the fix');
+assert.ok(appVersion.includes("versionCode 33") && appVersion.includes("versionName '1.8.8'"), 'App version must be bumped for the fix');
 
 console.log('SIMKOPDES geolocation and navigation checks passed.');
