@@ -3,8 +3,6 @@ package id.agriattend.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
-import android.location.Location;
-import android.location.LocationManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -429,37 +427,6 @@ public class MainActivity extends Activity {
         return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    private String mockLocationStatus(double latitude, double longitude, long capturedAtMs) {
-        try {
-            if (Build.VERSION.SDK_INT >= 23 &&
-                    checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
-                    checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                return "unknown";
-            }
-            LocationManager manager = (LocationManager) getSystemService(LOCATION_SERVICE);
-            if (manager == null) return "unknown";
-            Location best = null;
-            for (String provider : manager.getProviders(true)) {
-                try {
-                    Location candidate = manager.getLastKnownLocation(provider);
-                    if (candidate == null) continue;
-                    long age = Math.abs(capturedAtMs - candidate.getTime());
-                    if (age > 120000L) continue;
-                    double distance = distanceMeters(latitude, longitude, candidate.getLatitude(), candidate.getLongitude());
-                    if (distance > 150.0) continue;
-                    if (best == null || candidate.getTime() > best.getTime()) best = candidate;
-                } catch (SecurityException ignored) {
-                    // Permission may be revoked while the app is running.
-                }
-            }
-            if (best == null) return "unknown";
-            boolean mock = Build.VERSION.SDK_INT >= 31 ? best.isMock() : best.isFromMockProvider();
-            return mock ? "mock" : "real";
-        } catch (Exception e) {
-            return "unknown";
-        }
-    }
-
     private byte[] buildMultipartBody(JSONObject data, String boundary) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         String checkinout = data.optString("checkinout", "");
@@ -710,11 +677,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void clearSimkopdesApiAccess() {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(SIMKOPDES_ACCESS_KEY).commit();
-        }
-
-        @JavascriptInterface
-        public String getMockLocationStatus(double latitude, double longitude, long capturedAtMs) {
-            return mockLocationStatus(latitude, longitude, capturedAtMs);
         }
 
         @JavascriptInterface

@@ -1,14 +1,18 @@
 package id.agriattend.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -29,9 +33,12 @@ public class SimkopdesLoginActivity extends Activity {
     private static final String LOGIN_URL = "https://simkopdes.go.id/masuk";
     private static final String ATTENDANCE_URL = "https://simkopdes.go.id/pendamping/program-pendamping/absensi";
     private static final String OFFICIAL_HOST = "simkopdes.go.id";
+    private static final int REQUEST_LOCATION = 5201;
     private WebView webView;
     private TextView loginTab;
     private TextView attendanceTab;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,6 +85,7 @@ public class SimkopdesLoginActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setGeolocationEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setSupportZoom(false);
@@ -89,7 +97,32 @@ public class SimkopdesLoginActivity extends Activity {
             cm.setAcceptThirdPartyCookies(webView, true);
         }
         // No JavascriptInterface is exposed to the SIMKOPDES website.
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (!isOfficialOrigin(origin)) {
+                    callback.invoke(origin, false, false);
+                    return;
+                }
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                if (pendingGeoCallback != null) {
+                    pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+                }
+                pendingGeoOrigin = origin;
+                pendingGeoCallback = callback;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    requestPermissions(new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    }, REQUEST_LOCATION);
+                } else {
+                    resolvePendingGeoPermission(true);
+                }
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -107,6 +140,40 @@ public class SimkopdesLoginActivity extends Activity {
         String startTab = getIntent().getStringExtra(EXTRA_START_TAB);
         loadTab(TAB_ATTENDANCE.equals(startTab) ? TAB_ATTENDANCE : TAB_LOGIN);
     }
+    private boolean isOfficialOrigin(String origin) {
+        Uri uri = Uri.parse(origin);
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+        return "https".equalsIgnoreCase(scheme) &&
+                (OFFICIAL_HOST.equals(host) || host.endsWith("." + OFFICIAL_HOST));
+    }
+
+    private boolean hasLocationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void resolvePendingGeoPermission(boolean granted) {
+        if (pendingGeoCallback == null) return;
+        GeolocationPermissions.Callback callback = pendingGeoCallback;
+        String origin = pendingGeoOrigin;
+        pendingGeoCallback = null;
+        pendingGeoOrigin = null;
+        callback.invoke(origin, granted, false);
+        if (!granted) {
+            Toast.makeText(this, "Izin lokasi belum diberikan. Aktifkan Lokasi Tepat untuk presensi SIMKOPDES.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION) {
+            resolvePendingGeoPermission(hasLocationPermission());
+        }
+    }
+
     private TextView makeTab(String label, boolean selected) {
         TextView tab = new TextView(this);
         tab.setText(label);
@@ -177,6 +244,7 @@ public class SimkopdesLoginActivity extends Activity {
     }
     @Override
     protected void onDestroy() {
+        resolvePendingGeoPermission(false);
         if (webView != null) {
             webView.destroy();
             webView = null;

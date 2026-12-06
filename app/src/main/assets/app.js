@@ -164,7 +164,6 @@ async function checkSimkopdesGps(){
   if(button){button.disabled=true;button.textContent='Mengambil GPS…';}
   try{
     simkopdesGps=await getGps();
-    verifyMockLocation(simkopdesGps);
     $('#simkopdesGpsCoordinate').textContent=simkopdesGps.latitude.toFixed(6)+', '+simkopdesGps.longitude.toFixed(6);
     $('#simkopdesGpsAccuracy').textContent='Akurasi ±'+Math.round(simkopdesGps.accuracy)+' m · '+fmtTime(simkopdesGps.capturedAt);
     showToast('GPS aktual berhasil diambil.');
@@ -319,7 +318,7 @@ async function saveSimkopdesPresenceDraft(){
     if(!$('#simkopdesLogbookSigned').checked)throw new Error('Konfirmasi bahwa logbook benar-benar telah ditandatangani pengurus/pengawas.');
     if(!photo)throw new Error('Unggah foto/bukti lokasi kegiatan terlebih dahulu.');
     if(photo.size>8*1024*1024)throw new Error('Foto awal maksimal 8 MB.');
-    const gps=await checkSimkopdesGps();verifyMockLocation(gps);
+    const gps=await checkSimkopdesGps();
     const compressed=await compressPhoto(photo);
     if(compressed.size>3*1024*1024)throw new Error('Foto setelah kompresi masih terlalu besar (maksimal 3 MB).');
     const photoBase64=await fileToBase64(compressed);
@@ -745,12 +744,6 @@ function getGps(){
   });
 }
 function base64Utf8(value){const bytes=new TextEncoder().encode(value);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);}
-function verifyMockLocation(gps){
-  if(!window.AndroidBridge||typeof AndroidBridge.getMockLocationStatus!=='function')return;
-  const status=AndroidBridge.getMockLocationStatus(gps.latitude,gps.longitude,new Date(gps.capturedAt).getTime());
-  if(status==='mock')throw new Error('Perangkat melaporkan lokasi simulasi/mock. Matikan aplikasi lokasi palsu dan ambil GPS asli sebelum absensi.');
-  if(status==='unknown')console.warn('Status mock location tidak dapat dipastikan dari provider Android; server tetap melakukan validasi geofence.');
-}
 async function compressPhoto(file){
   let bitmap;
   try{bitmap=await createImageBitmap(file);}catch(_){return file;}
@@ -1276,7 +1269,7 @@ async function recordAttendance(){
       try{await loadOfficialCompanyLocation();}
       catch(locationError){if(!companyLocationResponseReceived)throw locationError;}
     }
-    const gps=await getGps();verifyMockLocation(gps);
+    const gps=await getGps();
     if(!isOutside&&companyLocation){const distance=distanceToOffice(gps);if(distance>companyLocation.toleranceInMeter)throw new Error(`Posisi GPS berada ${Math.round(distance-companyLocation.toleranceInMeter)} meter di luar radius kantor. Permintaan tidak dikirim.`);}
     else if(!isOutside&&companyLocationResponseReceived){if($('#gpsDistance'))$('#gpsDistance').textContent='Radius kantor tidak dikirim tenant; server akan memutuskan hasilnya.';}
     else if(!isOutside&&!companyLocationResponseReceived)throw new Error(companyLocationError||'Data lokasi kantor gagal dihubungi. Coba muat ulang sebelum mengirim absensi.');
