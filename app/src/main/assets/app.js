@@ -3,6 +3,7 @@ const STORE = 'agriattend.v1';
 const MASTER_API = 'https://agriconnect-master.starconnect.id';
 const CLIENT_APP = 'AgriAttend';
 const CLIENT_VERSION = '1.8.8';
+// Camera/file MIME compatibility patch v1.8.8
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const state = loadState();
