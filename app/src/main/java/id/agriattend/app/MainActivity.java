@@ -3,11 +3,13 @@ package id.agriattend.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -25,6 +27,7 @@ import android.widget.Toast;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 
@@ -70,6 +73,8 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
+    private Uri pendingCameraUri;
+    private File pendingCameraFile;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
     private final ExecutorService networkExecutor = Executors.newSingleThreadExecutor();
@@ -82,6 +87,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         setContentView(webView);
+        cleanupOldCameraFiles();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -133,22 +139,50 @@ public class MainActivity extends Activity {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
-                fileChooserCallback = callback;
-                Intent intent = params.createIntent();
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                try {
-                    startActivityForResult(intent, REQUEST_FILE);
-                } catch (ActivityNotFoundException e) {
-                    fileChooserCallback = null;
-                    Toast.makeText(MainActivity.this, "Pengelola file tidak tersedia.", Toast.LENGTH_SHORT).show();
-                    return false;
-                }
+                discardPendingCameraCapture(); fileChooserCallback=callback;
+                Intent picker=createContentPickerIntent(params);
+                Intent chooser=Intent.createChooser(picker,acceptsImageFiles(params)?"Ambil foto atau pilih dari galeri":"Pilih lampiran");
+                if(acceptsImageFiles(params)){Intent camera=createCameraCaptureIntent();if(camera!=null)chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS,new Intent[]{camera});}
+                try{startActivityForResult(chooser,REQUEST_FILE);}
+                catch(Exception e){fileChooserCallback=null;discardPendingCameraCapture();Toast.makeText(MainActivity.this,"Tidak dapat membuka kamera/galeri: "+e.getMessage(),Toast.LENGTH_LONG).show();return false;}
                 return true;
             }
         });
 
         webView.loadUrl("https://" + ASSET_HOST + "/assets/index.html");
     }
+
+    private Intent createContentPickerIntent(WebChromeClient.FileChooserParams params){
+        Intent picker=new Intent(Intent.ACTION_GET_CONTENT);picker.addCategory(Intent.CATEGORY_OPENABLE);
+        String[] types=acceptedMimeTypes(params);
+        if(types.length==1)picker.setType(types[0]);else{picker.setType("*/*");picker.putExtra(Intent.EXTRA_MIME_TYPES,types);}
+        if(params!=null&&params.getMode()==WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)picker.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+        return picker;
+    }
+    private String[] acceptedMimeTypes(WebChromeClient.FileChooserParams params){
+        java.util.LinkedHashSet<String> types=new java.util.LinkedHashSet<>();
+        if(params!=null&&params.getAcceptTypes()!=null)for(String raw:params.getAcceptTypes()){
+            if(raw==null)continue;String value=raw.trim().toLowerCase();if(value.isEmpty())continue;
+            if(value.startsWith(".")){String mime=android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(value.substring(1));if(mime!=null)types.add(mime);}
+            else if(value.contains("/"))types.add(value);
+        }
+        if(types.isEmpty())types.add("*/*");return types.toArray(new String[0]);
+    }
+    private boolean acceptsImageFiles(WebChromeClient.FileChooserParams params){
+        for(String type:acceptedMimeTypes(params))if("*/*".equals(type)||type.startsWith("image/"))return true;return false;
+    }
+    private Intent createCameraCaptureIntent(){
+        Intent camera=new Intent(MediaStore.ACTION_IMAGE_CAPTURE);if(camera.resolveActivity(getPackageManager())==null)return null;
+        try{
+            File dir=new File(getCacheDir(),"camera");if(!dir.exists()&&!dir.mkdirs())throw new IllegalStateException("Folder kamera sementara tidak dapat dibuat.");
+            pendingCameraFile=new File(dir,"agriattend_"+System.currentTimeMillis()+".jpg");if(!pendingCameraFile.createNewFile())throw new IllegalStateException("File foto sementara tidak dapat dibuat.");
+            pendingCameraUri=FileProvider.getUriForFile(this,getPackageName()+".fileprovider",pendingCameraFile);
+            camera.putExtra(MediaStore.EXTRA_OUTPUT,pendingCameraUri);camera.setClipData(ClipData.newUri(getContentResolver(),"Foto AgriAttend",pendingCameraUri));
+            camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);return camera;
+        }catch(Exception e){discardPendingCameraCapture();Toast.makeText(this,"Kamera tidak dapat disiapkan: "+e.getMessage(),Toast.LENGTH_LONG).show();return null;}
+    }
+    private void discardPendingCameraCapture(){if(pendingCameraFile!=null&&pendingCameraFile.exists())pendingCameraFile.delete();pendingCameraFile=null;pendingCameraUri=null;}
+    private void cleanupOldCameraFiles(){File dir=new File(getCacheDir(),"camera");File[] old=dir.listFiles();if(old==null)return;long cutoff=System.currentTimeMillis()-86400000L;for(File file:old)if(file.isFile()&&file.lastModified()<cutoff)file.delete();}
 
     private boolean hasLocationPermission() {
         // Attendance uses an accurate fix for the tenant's geofence. Approximate-only
@@ -186,19 +220,18 @@ public class MainActivity extends Activity {
             }
             return;
         }
-        if (requestCode == REQUEST_FILE && fileChooserCallback != null) {
-            Uri[] results = null;
-            if (resultCode == RESULT_OK && data != null) {
-                if (data.getClipData() != null) {
-                    int count = data.getClipData().getItemCount();
-                    results = new Uri[count];
-                    for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
-                } else if (data.getData() != null) {
-                    results = new Uri[]{data.getData()};
+        if(requestCode==REQUEST_FILE){
+            Uri[] results=null;boolean cameraSelected=false;
+            if(resultCode==RESULT_OK){
+                if(data!=null&&data.getClipData()!=null){int count=data.getClipData().getItemCount();results=new Uri[count];for(int i=0;i<count;i++)results[i]=data.getClipData().getItemAt(i).getUri();}
+                else if(data!=null&&data.getData()!=null)results=new Uri[]{data.getData()};
+                else if(pendingCameraUri!=null&&pendingCameraFile!=null){
+                    if(pendingCameraFile.length()==0&&data!=null&&data.getExtras()!=null){Object thumb=data.getExtras().get("data");if(thumb instanceof Bitmap)try(FileOutputStream out=new FileOutputStream(pendingCameraFile)){((Bitmap)thumb).compress(Bitmap.CompressFormat.JPEG,92,out);out.flush();}catch(Exception ignored){}}
+                    if(pendingCameraFile.exists()&&pendingCameraFile.length()>0){results=new Uri[]{pendingCameraUri};cameraSelected=true;}
                 }
             }
-            fileChooserCallback.onReceiveValue(results);
-            fileChooserCallback = null;
+            if(cameraSelected){pendingCameraFile=null;pendingCameraUri=null;}else discardPendingCameraCapture();
+            if(fileChooserCallback!=null){fileChooserCallback.onReceiveValue(results);fileChooserCallback=null;}
         }
     }
 
@@ -211,6 +244,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         networkExecutor.shutdownNow();
+        if(fileChooserCallback!=null){fileChooserCallback.onReceiveValue(null);fileChooserCallback=null;}
+        discardPendingCameraCapture();
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidBridge");
             webView.destroy();

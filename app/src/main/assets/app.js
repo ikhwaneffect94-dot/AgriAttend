@@ -2,7 +2,7 @@
 const STORE = 'agriattend.v1';
 const MASTER_API = 'https://agriconnect-master.starconnect.id';
 const CLIENT_APP = 'AgriAttend';
-const CLIENT_VERSION = '1.7.0';
+const CLIENT_VERSION = '1.8.8';
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const state = loadState();
@@ -236,7 +236,7 @@ function exifDateToIso(raw,offset) {
 }
 async function readSimkopdesPhotoMetadata(file) {
   const empty={dateTime:'',latitude:null,longitude:null,hasDate:false,hasGps:false,source:'NONE'};
-  if(!file||(!/image\/(jpeg|jpg)/i.test(file.type)&&!/\.jpe?g$/i.test(file.name||'')))return empty;
+    if(fileMime.startsWith('image/')){
   const buffer=await file.arrayBuffer(),view=new DataView(buffer);
   if(view.byteLength<4||view.getUint16(0,false)!==0xFFD8)return empty;
   let offset=2,tiffBase=-1;
@@ -318,6 +318,7 @@ async function saveSimkopdesPresenceDraft(){
     if(!$('#simkopdesLogbookSigned').checked)throw new Error('Konfirmasi bahwa logbook benar-benar telah ditandatangani pengurus/pengawas.');
     if(!photo)throw new Error('Unggah foto/bukti lokasi kegiatan terlebih dahulu.');
     if(photo.size>8*1024*1024)throw new Error('Foto awal maksimal 8 MB.');
+    if(!getFileMimeType(photo).startsWith('image/'))throw new Error('Pilih foto JPG, PNG, WEBP, atau format gambar lain yang didukung.');
     const gps=await checkSimkopdesGps();
     const compressed=await compressPhoto(photo);
     if(compressed.size>3*1024*1024)throw new Error('Foto setelah kompresi masih terlalu besar (maksimal 3 MB).');
@@ -345,7 +346,7 @@ async function saveSimkopdesCorrectionDraft(){
     if(!date||!time||!cooperativeName||!reason)throw new Error('Isi tanggal, jam kejadian sebenarnya, koperasi, dan alasan.');
     if(!file)throw new Error('Unggah foto asli atau bukti pendukung terlebih dahulu.');
     if(file.size>6*1024*1024)throw new Error('Bukti pendukung maksimal 6 MB.');
-    if(!/^image\\//i.test(file.type)&&file.type!=='application/pdf')throw new Error('Bukti harus berupa foto atau PDF.');
+    const fileMime=getFileMimeType(file);if(!fileMime.startsWith('image/')&&fileMime!=='application/pdf')throw new Error('Bukti harus berupa foto atau PDF.');
     const eventDateTime=new Date(date+'T'+time+':00').toISOString();
     if(new Date(eventDateTime)>new Date())throw new Error('Waktu kejadian tidak boleh berada di masa depan.');
     const metadata=simkopdesEvidenceMetadata||await readSimkopdesPhotoMetadata(file);
@@ -354,12 +355,12 @@ async function saveSimkopdesCorrectionDraft(){
     const metadataDateMatches=!!metadataDate&&localYmd(new Date(metadataDate))===date&&fmtTime(metadataDate).slice(0,5)===time;
     const offlineEligible=!!(metadataDateMatches&&metadataGps);
     let evidenceBase64='',evidenceMime='',evidenceName='';
-    if(/^image\\//i.test(file.type)){
+    if(fileMime.startsWith('image/')){
       const compressed=await compressPhoto(file);
       if(compressed.size>3*1024*1024)throw new Error('Foto setelah kompresi maksimal 3 MB.');
       evidenceBase64=await fileToBase64(compressed);evidenceMime='image/jpeg';evidenceName=(file.name||'bukti.jpg').replace(/\\.[^.]+$/,'')+'.jpg';
     }else{
-      evidenceBase64=await fileToBase64(file);evidenceMime=file.type;evidenceName=file.name||'bukti.pdf';
+      evidenceBase64=await fileToBase64(file);evidenceMime=fileMime;evidenceName=file.name||'bukti.pdf';
     }
     const createdAt=new Date().toISOString();
     const entry={
@@ -752,6 +753,14 @@ async function compressPhoto(file){
   const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
   if(!blob)throw new Error('Foto gagal dikompresi.');return blob;
+}
+function getFileMimeType(file){
+  const declared=String(file?.type||'').toLowerCase().trim();
+  if(declared && declared!=='application/octet-stream')return declared;
+  const name=String(file?.name||'').toLowerCase();
+  const ext=name.includes('.')?name.split('.').pop():'';
+  const map={jpg:'image/jpeg',jpeg:'image/jpeg',jpe:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',heic:'image/heic',heif:'image/heif',avif:'image/avif',pdf:'application/pdf'};
+  return map[ext]||declared||'application/octet-stream';
 }
 function fileToBase64(file){
   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const value=String(reader.result||'');resolve(value.split(',')[1]||'');};reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(file);});
@@ -1362,7 +1371,7 @@ function bindEvents(){
   $('#openSimkopdesAttendance').addEventListener('click',openOfficialSimkopdesAttendance);
   $('#openSimkopdesPortal').addEventListener('click',openOfficialSimkopdesPortal);
   $('#simkopdesCheckGps').addEventListener('click',()=>checkSimkopdesGps().catch(e=>{const s=$('#simkopdesPresenceStatus');if(s)s.textContent=e.message||'GPS gagal diperiksa.';showToast(e.message||'GPS gagal diperiksa.');}));
-  $('#simkopdesSelfie').addEventListener('change',()=>{const f=$('#simkopdesSelfie').files[0],p=$('#simkopdesSelfiePreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!/^image\\//i.test(f.type)){showToast('Pilih berkas foto.');$('#simkopdesSelfie').value='';return;}const img=document.createElement('img');simkopdesPhotoPreviewUrl=URL.createObjectURL(f);img.src=simkopdesPhotoPreviewUrl;p.appendChild(img);p.hidden=false;});
+  $('#simkopdesSelfie').addEventListener('change',()=>{const f=$('#simkopdesSelfie').files[0],p=$('#simkopdesSelfiePreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!getFileMimeType(f).startsWith('image/')){showToast('Pilih berkas foto.');$('#simkopdesSelfie').value='';return;}const img=document.createElement('img');simkopdesPhotoPreviewUrl=URL.createObjectURL(f);img.src=simkopdesPhotoPreviewUrl;p.appendChild(img);p.hidden=false;});
   $('#simkopdesBackdateEvidence').addEventListener('change',async()=>{const f=$('#simkopdesBackdateEvidence').files[0];simkopdesEvidenceMetadata=null;const info=$('#simkopdesExifStatus');if(!f){if(info)info.textContent='Belum ada foto yang diperiksa.';return;}try{simkopdesEvidenceMetadata=await readSimkopdesPhotoMetadata(f);setSimkopdesEventFieldsFromExif(simkopdesEvidenceMetadata);}catch(err){simkopdesEvidenceMetadata=null;if(info)info.textContent='Metadata foto tidak dapat dibaca. Isi tanggal/jam sesuai bukti dan ajukan untuk verifikasi manual.';}});
   $('#saveSimkopdesPresenceDraft').addEventListener('click',saveSimkopdesPresenceDraft);
   $('#saveSimkopdesCorrectionDraft').addEventListener('click',saveSimkopdesCorrectionDraft);
@@ -1375,7 +1384,7 @@ function bindEvents(){
   $('#refreshRequestStatuses').addEventListener('click',()=>loadOfficialCheckInOutStatuses().then(()=>showToast('Status pengajuan diperbarui.')).catch(e=>showToast('Gagal memuat status: '+readableApiError(e))));
   $('#refreshCompanyLocation').addEventListener('click',()=>loadOfficialCompanyLocation().then(()=>showToast('Lokasi kantor berhasil dimuat dari AgriConnect.')).catch(e=>showToast(readableApiError(e))));
   $$('[data-attendance-mode]').forEach(b=>b.addEventListener('click',()=>setAttendanceMode(b.dataset.attendanceMode)));
-  $('#attendancePhoto').addEventListener('change',()=>{const f=$('#attendancePhoto').files[0];const p=$('#photoPreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!f.type.startsWith('image/')){showToast('Pilih berkas gambar.');$('#attendancePhoto').value='';return;}const img=document.createElement('img');img.src=URL.createObjectURL(f);p.appendChild(img);p.hidden=false;});
+  $('#attendancePhoto').addEventListener('change',()=>{const f=$('#attendancePhoto').files[0];const p=$('#photoPreview');p.innerHTML='';if(!f){p.hidden=true;return;}if(!getFileMimeType(f).startsWith('image/')){showToast('Pilih berkas gambar.');$('#attendancePhoto').value='';return;}const img=document.createElement('img');img.src=URL.createObjectURL(f);p.appendChild(img);p.hidden=false;});
   $('#correctionForm').addEventListener('submit',saveCorrection);$('#exportAll').addEventListener('click',exportData);
   $$('[data-history-filter]').forEach(b=>b.addEventListener('click',()=>{historyFilter=b.dataset.historyFilter;$$('[data-history-filter]').forEach(x=>x.classList.toggle('active',x===b));renderHistory();}));
   $('#clearHistory').addEventListener('click',()=>{if(confirm('Hapus seluruh catatan dan draf koreksi lokal? Tindakan ini tidak dapat dibatalkan.')){state.attendance=[];state.corrections=[];persist();showToast('Riwayat lokal dihapus.');}});

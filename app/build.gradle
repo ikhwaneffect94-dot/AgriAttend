@@ -10,8 +10,8 @@ android {
         applicationId 'id.agriattend.app'
         minSdk 23
         targetSdk 35
-        versionCode 32
-        versionName '1.8.7'
+        versionCode 33
+        versionName '1.8.8'
     }
 
     compileOptions {
@@ -22,4 +22,5 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
 }
