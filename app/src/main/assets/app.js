@@ -236,7 +236,7 @@ function exifDateToIso(raw,offset) {
 }
 async function readSimkopdesPhotoMetadata(file) {
   const empty={dateTime:'',latitude:null,longitude:null,hasDate:false,hasGps:false,source:'NONE'};
-    if(fileMime.startsWith('image/')){
+  if(!file||(!/image\/(jpeg|jpg)/i.test(file.type)&&!/\.jpe?g$/i.test(file.name||'')))return empty;
   const buffer=await file.arrayBuffer(),view=new DataView(buffer);
   if(view.byteLength<4||view.getUint16(0,false)!==0xFFD8)return empty;
   let offset=2,tiffBase=-1;
@@ -346,7 +346,8 @@ async function saveSimkopdesCorrectionDraft(){
     if(!date||!time||!cooperativeName||!reason)throw new Error('Isi tanggal, jam kejadian sebenarnya, koperasi, dan alasan.');
     if(!file)throw new Error('Unggah foto asli atau bukti pendukung terlebih dahulu.');
     if(file.size>6*1024*1024)throw new Error('Bukti pendukung maksimal 6 MB.');
-    const fileMime=getFileMimeType(file);if(!fileMime.startsWith('image/')&&fileMime!=='application/pdf')throw new Error('Bukti harus berupa foto atau PDF.');
+    const fileMime=getFileMimeType(file);
+    if(!fileMime.startsWith('image/')&&fileMime!=='application/pdf')throw new Error('Bukti harus berupa foto atau PDF.');
     const eventDateTime=new Date(date+'T'+time+':00').toISOString();
     if(new Date(eventDateTime)>new Date())throw new Error('Waktu kejadian tidak boleh berada di masa depan.');
     const metadata=simkopdesEvidenceMetadata||await readSimkopdesPhotoMetadata(file);
@@ -758,9 +759,9 @@ function getFileMimeType(file){
   const declared=String(file?.type||'').toLowerCase().trim();
   if(declared && declared!=='application/octet-stream')return declared;
   const name=String(file?.name||'').toLowerCase();
-  const ext=name.includes('.')?name.split('.').pop():'';
-  const map={jpg:'image/jpeg',jpeg:'image/jpeg',jpe:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',heic:'image/heic',heif:'image/heif',avif:'image/avif',pdf:'application/pdf'};
-  return map[ext]||declared||'application/octet-stream';
+  const extension=name.includes('.')?name.split('.').pop():'';
+  const types={jpg:'image/jpeg',jpeg:'image/jpeg',jpe:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',heic:'image/heic',heif:'image/heif',avif:'image/avif',pdf:'application/pdf'};
+  return types[extension]||declared||'application/octet-stream';
 }
 function fileToBase64(file){
   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const value=String(reader.result||'');resolve(value.split(',')[1]||'');};reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(file);});
